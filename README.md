@@ -1,0 +1,111 @@
+# AirFare Travel
+
+AirFare Travel is a travel booking and enquiry platform with a customer website, an admin portal, and a REST API backed by MongoDB.
+
+## Applications
+
+| App | Location | Local URL | Purpose |
+| --- | --- | --- | --- |
+| Customer website | `client` | `http://localhost:3000` | Public travel pages, customer accounts, catalog, and booking/enquiry requests |
+| Admin portal | `admin` | `http://localhost:3001` | Manage enquiries, booking requests, customers, travel catalog, CMS content, blogs, and media |
+| REST API | `server` | `http://localhost:5000/api/v1` | Authentication, application APIs, MongoDB persistence, and media management |
+
+Customer bookings are requests for travel assistance. They are not confirmed supplier reservations or issued tickets; payments, live inventory, and supplier bookings need separate provider integrations.
+
+## Requirements
+
+- Node.js 20.9 or newer and npm
+- MongoDB, local or hosted
+- A Cloudinary account for image delivery and admin media uploads
+
+Install dependencies separately in `server`, `client`, and `admin`; there is no root-level npm workspace.
+
+## Local setup
+
+1. Start MongoDB, then configure the environment files:
+
+   - Copy `server/.env.example` to `server/.env`.
+   - Copy `client/.env.example` to `client/.env.local`.
+   - Copy `admin/.env.example` to `admin/.env.local`.
+
+2. Configure `server/.env`:
+
+   - Set `MONGODB_URI` to your MongoDB connection string.
+   - Replace `JWT_SECRET` with a unique value of at least 32 characters.
+   - Set `ADMIN_SETUP_KEY` to a private value of at least 32 characters.
+   - Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`.
+   - Keep `CLOUDINARY_API_SECRET`, `JWT_SECRET`, and `ADMIN_SETUP_KEY` on the server only.
+
+3. Configure both frontend environment files:
+
+   - Set `NEXT_PUBLIC_API_BASE_URL` to the API base URL, normally `http://localhost:5000/api/v1`.
+   - Set `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` to the same cloud name used by the API.
+   - The Cloudinary cloud name is public configuration; never put the API secret in a frontend env file.
+
+4. Install dependencies in each app:
+
+   ```sh
+   cd server
+   npm install
+   ```
+
+   Repeat with `client` and `admin`.
+
+5. Run each app in a separate terminal:
+
+   ```sh
+   cd server
+   npm run dev
+   ```
+
+   ```sh
+   cd client
+   npm run dev
+   ```
+
+   ```sh
+   cd admin
+   npm run dev
+   ```
+
+   The API allows the local client and admin origins on ports 3000 and 3001 by default. Update `CORS_ORIGINS` in `server/.env` when using different origins.
+
+6. Create the first admin at `http://localhost:3001/setup-admin` using the `ADMIN_SETUP_KEY`. There is no default admin password. Keep the setup key private.
+
+Restart the relevant app after changing its environment file. Rebuild the Next.js apps after changing public Cloudinary settings used by their configuration.
+
+## Images and Cloudinary
+
+Static client and admin images have been uploaded to Cloudinary. The original local image folders (`client/public/images` and `admin/public/images`) were removed after migration. The Next.js `/images/*` routes rewrite to the corresponding Cloudinary folders, so existing `/images/...` references continue to work without local copies.
+
+New media uploaded through the admin media tools is stored in Cloudinary, with its public ID and URL recorded in MongoDB. Keep the API secret server-side.
+
+Travel catalog CSV import and export use the same authenticated catalog API as manual offer editing. CSV rows include the service and a JSON `attributes` object that must match that service's fields; imports can skip or update existing service/slug pairs.
+
+The one-time `server` script `npm run media:migrate-static` expects its original local image folders to exist. Migration has already been completed for this workspace; **do not rerun it from this cleaned tree**. If migrating a restored copy, inspect its source list with `npm run media:migrate-static -- --dry-run` first.
+
+## Data and email
+
+MongoDB stores admin-managed catalog, customer operations, enquiries, booking requests, CMS documents, revisions, blogs, and media metadata. Only published and visible public content is served to the customer website. The client includes built-in editorial fallback content if the API is unavailable or has no published posts.
+
+Configure the `SMTP_*`, `MAIL_FROM`, and `MAIL_TO` settings in `server/.env` to send password-reset emails. Email delivery is unavailable until a working SMTP service is configured.
+
+## Validation and production builds
+
+Run commands from the corresponding app directory:
+
+| App | Checks | Production build |
+| --- | --- | --- |
+| API (`server`) | `npm run check` and `npm test` | `npm run build` |
+| Client (`client`) | `npx tsc --noEmit` | `npm run build` |
+| Admin (`admin`) | `npx tsc --noEmit`, `npm test`, and `npm run lint` | `npm run build` |
+
+## Production checklist
+
+- Use a hosted MongoDB connection and a unique, secure `JWT_SECRET`.
+- Set a private `ADMIN_SETUP_KEY`; do not expose it to either frontend.
+- Set exact production frontend origins in `CORS_ORIGINS`.
+- Configure `PUBLIC_API_URL`, each app's `NEXT_PUBLIC_API_BASE_URL`, and Cloudinary cloud names for the deployment.
+- Keep Cloudinary API credentials and SMTP credentials only in the API environment.
+- Configure SMTP if password resets or email notifications are required.
+- Build and deploy the API, client, and admin apps independently.

@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { BusSearchForm } from "@/components/forms/SearchForms";
+import PageHero from "@/components/ui/PageHero";
+import SearchCard from "@/components/ui/SearchCard";
+import SectionHeading from "@/components/ui/SectionHeading";
+import CTASection from "@/components/ui/CTASection";
+import { BUS_ROUTES } from "@/lib/content";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta("Bus Booking Assistance", "Search intercity bus travel across India and get booking assistance from Airfare Travel.", "/bus");
+
+export default function BusPage() {
+  return (
+    <>
+      <PageHero eyebrow="Bus" title="Intercity bus travel" subtitle="Enter your route and date and we will help you with bus options." crumbs={[{ label: "Bus" }]}>
+        <SearchCard><BusSearchForm /></SearchCard>
+      </PageHero>
+      <section className="section">
+        <div className="container-x">
+          <SectionHeading eyebrow="Popular routes" title="Routes travellers ask about" subtitle="Select a route to send an enquiry." />
+          <ul className="mobile-card-slider mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {BUS_ROUTES.map((r) => (
+              <li key={r.slug}>
+                <Link href={`/form-page?service=Bus&destination=${encodeURIComponent(r.name)}`} className="card card-hover block p-5">
+                  <span className="font-semibold">{r.name}</span>
+                  <span className="mt-1 block text-sm text-slate-600">{r.blurb}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <section className="section bg-slate-50">
+        <div className="container-x max-w-3xl">
+          <SectionHeading title="Travel information" />
+          <ul className="mt-6 space-y-3 text-slate-700">
+            <li>• Carry a valid photo ID for every passenger.</li>
+            <li>• Reach the boarding point ahead of the departure time shared with you.</li>
+            <li>• Operators, timings and fares vary by route and date; we confirm these before you book.</li>
+          </ul>
+        </div>
+      </section>
+      <CTASection service="Bus" title="Need booking assistance?" text="Call or send an enquiry and we will help you with your bus journey." />
+    </>
+  );
+}
