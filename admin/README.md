@@ -26,9 +26,9 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:3001>. Start the API and MongoDB separately; see
+Open <https://air-fare-travel-website-lyoy.vercel.app>. Start the API and MongoDB separately; see
 [`../server/README.md`](../server/README.md) for API setup and secure first-admin creation.
-Add `http://localhost:3001` to the server's `CORS_ORIGINS` when overriding its defaults.
+Add `https://air-fare-travel-website-lyoy.vercel.app` to the server's `CORS_ORIGINS` when overriding its defaults.
 For the first account, choose **Set up the first admin** on the sign-in page and enter the
 private `ADMIN_SETUP_KEY` configured on the API. This one-time setup is disabled once an admin exists.
 
@@ -38,7 +38,7 @@ Use `npm ci` rather than `npm install` on a fresh copy, so the versions in `pack
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Starts the dev server with hot reload at http://localhost:3001 |
+| `npm run dev` | Starts the dev server with hot reload at https://air-fare-travel-website-lyoy.vercel.app |
 | `npm run build` | Creates an optimised production build in `.next/` |
 | `npm start` | Serves the production build (run `npm run build` first) |
 | `npm run lint` | Runs ESLint over the project |

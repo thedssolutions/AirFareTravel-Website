@@ -57,14 +57,14 @@ test("allows the local admin frontend through credentialed CORS", async () => {
     const response = await fetch(`http://127.0.0.1:${address.port}/api/v1/auth/me`, {
       method: "OPTIONS",
       headers: {
-        Origin: "http://localhost:3001",
+        Origin: "https://air-fare-travel-website-lyoy.vercel.app",
         "Access-Control-Request-Method": "GET",
         "Access-Control-Request-Headers": "content-type",
       },
     });
 
     assert.equal(response.status, 204);
-    assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:3001");
+    assert.equal(response.headers.get("access-control-allow-origin"), "https://air-fare-travel-website-lyoy.vercel.app");
     assert.equal(response.headers.get("access-control-allow-credentials"), "true");
   } finally {
     await new Promise<void>((resolve, reject) => {

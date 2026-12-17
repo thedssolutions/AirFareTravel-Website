@@ -6,8 +6,8 @@ AirFare Travel is a travel booking and enquiry platform with a customer website,
 
 | App | Location | Local URL | Purpose |
 | --- | --- | --- | --- |
-| Customer website | `client` | `http://localhost:3000` | Public travel pages, customer accounts, catalog, and booking/enquiry requests |
-| Admin portal | `admin` | `http://localhost:3001` | Manage enquiries, booking requests, customers, travel catalog, CMS content, blogs, and media |
+| Customer website | `client` | `https://air-fare-travel-website.vercel.app` | Public travel pages, customer accounts, catalog, and booking/enquiry requests |
+| Admin portal | `admin` | `https://air-fare-travel-website-lyoy.vercel.app` | Manage enquiries, booking requests, customers, travel catalog, CMS content, blogs, and media |
 | REST API | `server` | `https://airfaretravel-website-1.onrender.com/api/v1` | Authentication, application APIs, MongoDB persistence, and media management |
 
 Customer bookings are requests for travel assistance. Staff can accept a request, set its payable amount, and collect payment through configured PayPal, Cashfree, CCAvenue, or SabPaisa accounts. Payment does not confirm supplier inventory or issue a ticket. Admins can also manage homepage promotional ads from the Website → Ads page, including publishing, scheduling rotation, and enabling or disabling individual offers.
@@ -71,7 +71,7 @@ Install dependencies separately in `server`, `client`, and `admin`; there is no 
 
    The API allows the local client and admin origins on ports 3000 and 3001 by default. Update `CORS_ORIGINS` in `server/.env` when using different origins.
 
-6. Create the first admin at `http://localhost:3001/setup-admin` using the `ADMIN_SETUP_KEY`. There is no default admin password. Keep the setup key private.
+6. Create the first admin at `https://air-fare-travel-website-lyoy.vercel.app/setup-admin` using the `ADMIN_SETUP_KEY`. There is no default admin password. Keep the setup key private.
 
 Restart the relevant app after changing its environment file. Rebuild the Next.js apps after changing public Cloudinary settings used by their configuration.
 
