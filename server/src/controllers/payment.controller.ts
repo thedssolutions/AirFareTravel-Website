@@ -8,6 +8,7 @@ import { User } from "../models/User";
 import { beginProviderCheckout, paymentGateways, validateCcavenueCallback, validateSabpaisaCallback, verifyProviderPayment } from "../services/payments";
 import { AppError } from "../utils/app-error";
 import { env } from "../config/env";
+import { guestPaymentSchema } from "../validators/payment.validators";
 
 const createPaymentSchema = z.object({
   bookingRequestId: z.string().regex(/^[a-f\d]{24}$/i).optional(),
@@ -53,6 +54,7 @@ async function setAttemptResult(attemptId: string, outcome: "pending" | "paid" |
   }
 
   if (attempt.enquiryId) {
+    if (!attempt.userId) throw new AppError(409, "PAYMENT_SOURCE_MISSING", "This payment is missing its customer account.");
     const enquiryResult = await Enquiry.updateOne(
       {
         _id: attempt.enquiryId,
@@ -79,7 +81,14 @@ async function setAttemptResult(attemptId: string, outcome: "pending" | "paid" |
     await PaymentAttempt.updateOne({ _id: attempt.id, status: "pending" }, { $set: { status: "paid" } });
     return;
   }
-  if (!attempt.bookingRequestId) throw new AppError(409, "PAYMENT_SOURCE_MISSING", "This payment is missing its source record.");
+  if (!attempt.bookingRequestId) {
+    if (attempt.userId || !attempt.guestName || !attempt.guestEmail || !attempt.guestPhone) {
+      throw new AppError(409, "PAYMENT_SOURCE_MISSING", "This payment is missing its payer details.");
+    }
+    await PaymentAttempt.updateOne({ _id: attempt.id, status: "pending" }, { $set: { status: "paid" } });
+    return;
+  }
+  if (!attempt.userId) throw new AppError(409, "PAYMENT_SOURCE_MISSING", "This payment is missing its customer account.");
 
   const bookingResult = await BookingRequest.updateOne(
     {
@@ -111,6 +120,38 @@ async function setAttemptResult(attemptId: string, outcome: "pending" | "paid" |
 
 export const getPaymentOptions: RequestHandler = (_req, res) => {
   res.json({ ok: true, data: { gateways: paymentGateways() } });
+};
+
+export const createGuestPayment: RequestHandler = async (req, res) => {
+  const input = guestPaymentSchema.parse(req.body);
+  const phoneDigits = input.phone.replace(/\D/g, "");
+  const phone = phoneDigits.slice(-10);
+  if (phone.length !== 10) {
+    throw new AppError(400, "INVALID_CUSTOMER_PHONE", "Enter a valid 10-digit mobile number.");
+  }
+
+  const attempt = await PaymentAttempt.create({
+    gateway: input.gateway,
+    status: "pending",
+    amount: input.amount,
+    currency: input.currency,
+    guestName: input.name,
+    guestEmail: input.email,
+    guestPhone: input.phone,
+  });
+  try {
+    const checkout = await beginProviderCheckout(input.gateway, attempt, {
+      customerName: input.name,
+      email: input.email,
+      phone,
+    });
+    attempt.providerOrderId = checkout.providerOrderId;
+    await attempt.save();
+    res.status(201).json({ ok: true, data: { attemptId: attempt.id, checkout } });
+  } catch (error) {
+    await PaymentAttempt.updateOne({ _id: attempt.id, status: "pending" }, { $set: { status: "failed" } });
+    throw error;
+  }
 };
 
 export const listPayableBookings: RequestHandler = async (req, res) => {
@@ -284,9 +325,37 @@ export const verifyPayment: RequestHandler = async (req, res) => {
   res.json({ ok: true, data: { status: updated?.status ?? outcome } });
 };
 
-function paymentReturnUrl(attemptId: string, outcome: "paid" | "failed" | "pending"): string {
+export const verifyGuestPayment: RequestHandler = async (req, res) => {
+  const attemptId = String(req.params.id);
+  if (!validId(attemptId)) throw new AppError(400, "INVALID_ID", "The payment reference is invalid.");
+  const attempt = await PaymentAttempt.findOne({
+    _id: attemptId,
+    userId: { $exists: false },
+    bookingRequestId: { $exists: false },
+    enquiryId: { $exists: false },
+    guestName: { $exists: true },
+  });
+  if (!attempt) throw new AppError(404, "PAYMENT_NOT_FOUND", "This guest payment was not found.");
+  if (attempt.status === "paid" || attempt.status === "failed") {
+    res.json({ ok: true, data: { status: attempt.status } });
+    return;
+  }
+  const providerOrderId = z.string().max(128).optional().parse(req.body?.providerOrderId);
+  const outcome = await verifyProviderPayment(attempt, providerOrderId);
+  await setAttemptResult(attempt.id, outcome);
+  const updated = await PaymentAttempt.findById(attempt._id).select("status");
+  res.json({ ok: true, data: { status: updated?.status ?? outcome } });
+};
+
+function paymentReturnUrl(attemptId: string, gateway: string, outcome: "paid" | "failed" | "pending", guest = false): string {
   const url = new URL(env.PAYMENT_RETURN_URL);
+  if (guest) {
+    url.pathname = "/payment-result";
+    url.search = "";
+    url.hash = "";
+  }
   url.searchParams.set("attemptId", attemptId);
+  url.searchParams.set("gateway", gateway);
   url.searchParams.set("result", outcome);
   return url.toString();
 }
@@ -300,7 +369,7 @@ export const handleCcavenueCallback: RequestHandler = async (req, res) => {
   if (!encryptedResponse) throw new AppError(400, "INVALID_PAYMENT_CALLBACK", "CCAvenue did not return a payment result.");
   const outcome = validateCcavenueCallback(attempt, encryptedResponse);
   await setAttemptResult(attempt.id, outcome);
-  res.redirect(303, paymentReturnUrl(attempt.id, outcome));
+  res.redirect(303, paymentReturnUrl(attempt.id, attempt.gateway, outcome, !attempt.userId));
 };
 
 export const handleSabpaisaCallback: RequestHandler = async (req, res) => {
@@ -315,7 +384,7 @@ export const handleSabpaisaCallback: RequestHandler = async (req, res) => {
   }
   const outcome = validateSabpaisaCallback(attempt, clientCode, encryptedResponse);
   await setAttemptResult(attempt.id, outcome);
-  res.redirect(303, paymentReturnUrl(attempt.id, outcome));
+  res.redirect(303, paymentReturnUrl(attempt.id, attempt.gateway, outcome, !attempt.userId));
 };
 
 export const handleCashfreeWebhook: RequestHandler = async (req, res) => {

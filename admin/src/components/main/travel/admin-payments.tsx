@@ -41,7 +41,7 @@ function PaymentRow({ payment }: { payment: AdminPayment }) {
       </td>
       <td className="px-4 py-3">
         <p className="font-medium text-gray-900 dark:text-white">{payment.sourceId.slice(-6).toUpperCase()}</p>
-        <p className="text-xs capitalize text-gray-500">{payment.sourceType} · {payment.subject || payment.service}</p>
+        <p className="text-xs capitalize text-gray-500">{payment.sourceType === "guest" ? "Direct guest payment" : `${payment.sourceType} · ${payment.subject || payment.service}`}</p>
       </td>
       <td className="px-4 py-3 font-medium text-gray-800 dark:text-gray-200">{readableGateway(payment.gateway)}</td>
       <td className="px-4 py-3">

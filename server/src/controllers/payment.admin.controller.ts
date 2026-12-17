@@ -61,11 +61,11 @@ export const listAdminPayments: RequestHandler = async (req, res) => {
         )?.[1] ?? "";
         return {
           id: String(attempt._id),
-          sourceType: attempt.enquiryId ? "enquiry" : "booking",
-          sourceId: String(attempt.enquiryId ?? attempt.bookingRequestId ?? ""),
-          customerName: booking?.customerName ?? (name || "Customer unavailable"),
-          customerEmail: booking?.email ?? email,
-          service: booking?.service ?? enquiry?.type ?? "unknown",
+          sourceType: attempt.guestName ? "guest" : attempt.enquiryId ? "enquiry" : "booking",
+          sourceId: String(attempt.enquiryId ?? attempt.bookingRequestId ?? attempt._id),
+          customerName: attempt.guestName ?? booking?.customerName ?? (name || "Customer unavailable"),
+          customerEmail: attempt.guestEmail ?? booking?.email ?? email,
+          service: booking?.service ?? enquiry?.type ?? (attempt.guestName ? "direct payment" : "unknown"),
           subject: enquiry?.subject,
           gateway: attempt.gateway,
           status: attempt.status,

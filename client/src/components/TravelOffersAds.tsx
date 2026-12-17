@@ -39,6 +39,12 @@ export default function TravelOffersAds({
     ? enabledAds.filter((ad) => ad.category === selectedCategory)
     : [];
   const slideIndex = activeAd ? categoryAds.findIndex((ad) => ad.id === activeAd.id) : 0;
+  const sectionClass = placement === "sidebar" ? "w-full" : "container-x";
+
+  const closeAd = () => {
+    setOpen(false);
+    onClose?.();
+  };
 
   useEffect(() => {
     setActiveAdIndex((index) => enabledAdCount ? index % enabledAdCount : 0);
@@ -53,19 +59,36 @@ export default function TravelOffersAds({
     return () => window.clearInterval(timer);
   }, [enabledAdCount, open, settings?.autoRotate, settings?.intervalSeconds]);
 
-  const sectionClass = placement === "sidebar" ? "w-full" : "container-x";
+  if (!open) return null;
 
-  if (!settings?.enabled || enabledAds.length === 0 || !open || !activeAd) return null;
+  if (!activeAd) {
+    return (
+      <section
+        aria-label="Travel offers"
+        className={`${sectionClass} ${placement === "sidebar" ? "h-auto lg:h-full lg:min-h-0" : "py-8 sm:py-10"}`}
+      >
+        <div className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <button
+            type="button"
+            onClick={closeAd}
+            aria-label="Close travel offers"
+            className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            <X className="size-5" aria-hidden="true" />
+          </button>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Airfare exclusive</p>
+          <h2 className="mt-1 pr-10 text-lg font-bold text-ink">Travel offers</h2>
+          <p className="mt-2 text-sm text-slate-600">No travel offers are available right now. Please check back soon.</p>
+        </div>
+      </section>
+    );
+  }
 
   const moveSlide = (direction: -1 | 1) => {
     setActiveAdIndex((index) => (index + direction + enabledAdCount) % enabledAdCount);
   };
   const imageIsSafe = /^(https?:\/\/|\/(?!\/))/i.test(activeAd.imageUrl);
   const showButton = isSafePublicUrl(activeAd.linkUrl);
-  const closeAd = () => {
-    setOpen(false);
-    onClose?.();
-  };
 
   return (
     <section

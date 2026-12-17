@@ -111,6 +111,12 @@ h1, h2, h3, h4 {
 }
 
 @layer utilities {
+  .payment-popup-scroll {
+    scrollbar-width: none;
+  }
+  .payment-popup-scroll::-webkit-scrollbar {
+    display: none;
+  }
   .service-quick-links {
     container: service-links / inline-size;
   }

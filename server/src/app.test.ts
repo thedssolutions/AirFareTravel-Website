@@ -157,3 +157,32 @@ test("requires authentication before creating a payment attempt", async () => {
     });
   }
 });
+
+test("allows guest payment checkout without login and validates its amount", async () => {
+  const server = app.listen(0, "127.0.0.1");
+
+  try {
+    await once(server, "listening");
+    const address = server.address() as AddressInfo;
+    const response = await fetch(`http://127.0.0.1:${address.port}/api/v1/payments/guest`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        amount: 0,
+        name: "Guest User",
+        email: "guest@example.com",
+        phone: "9876543210",
+        gateway: "paypal",
+      }),
+    });
+
+    assert.equal(response.status, 400);
+    const body = await response.json() as { ok: boolean; error: { code: string } };
+    assert.equal(body.ok, false);
+    assert.equal(body.error.code, "VALIDATION_ERROR");
+  } finally {
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
+  }
+});

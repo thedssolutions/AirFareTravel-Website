@@ -83,16 +83,16 @@ export const STEPS = [
 export const FOOTER = {
   registered: {
     title: "Registered Address",
-    address: "TF, 2532, Premia Homes, Sunny Enclave, Sector 125, Fatteullapur, Kharar, SAS Nagar, Punjab – 140301",
+    address: "Premia Homes, Sunny Enclave, Sector 125, Fatteullapur, Kharar, SAS Nagar, Punjab – 140301",
     phones: [
-      { label: "(888) 765-2880 (For International)", href: "tel:(888)765-2880" },
+      // { label: "(888) 765-2880 (For International)", href: "tel:(888)765-2880" },
       { label: "+91 9888468761 (For Domestic)", href: "tel:+919888468761" },
     ],
     email: "infoairfaretravels10@gmail.com",
   },
   branch: {
     title: "Branch Address",
-    address: "E237AA, 203 Continental Tower, Sector 74, Industrial Area, Phase-8B, Mohali, Punjab 160055",
+    address: "203 Continental Tower, Sector 74, Industrial Area, Phase-8B, Mohali, Punjab 160055",
     phones: [{ label: "+91 8872150361 (For Domestic)", href: "tel:+918872150361" }],
     email: "info@airfaretravelinfo.com",
   },

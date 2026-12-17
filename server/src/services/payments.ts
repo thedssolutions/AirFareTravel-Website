@@ -139,8 +139,13 @@ function callbackUrl(gateway: PaymentGateway, attemptId: string): string {
   return url.toString();
 }
 
-function returnUrl(attemptId: string, gateway: PaymentGateway, cancelled = false): string {
+function returnUrl(attemptId: string, gateway: PaymentGateway, cancelled = false, guest = false): string {
   const url = new URL(env.PAYMENT_RETURN_URL);
+  if (guest) {
+    url.pathname = "/payment-result";
+    url.search = "";
+    url.hash = "";
+  }
   url.searchParams.set("attemptId", attemptId);
   url.searchParams.set("gateway", gateway);
   if (cancelled) url.searchParams.set("cancelled", "1");
@@ -210,8 +215,8 @@ async function beginPaypal(attempt: Attempt): Promise<ProviderStart> {
       }],
       application_context: {
         user_action: "PAY_NOW",
-        return_url: returnUrl(attempt.id, "paypal"),
-        cancel_url: returnUrl(attempt.id, "paypal", true),
+        return_url: returnUrl(attempt.id, "paypal", false, !attempt.userId),
+        cancel_url: returnUrl(attempt.id, "paypal", true, !attempt.userId),
       },
     }),
   });
@@ -295,12 +300,12 @@ async function beginCashfree(attempt: Attempt, owner: PaymentOwner): Promise<Pro
       order_amount: Number(formatAmount(attempt.amount, attempt.currency)),
       order_currency: attempt.currency,
       customer_details: {
-        customer_id: attempt.userId.toString(),
+        customer_id: attempt.userId?.toString() ?? attempt.id,
         customer_name: owner.customerName,
         customer_email: owner.email,
         customer_phone: phone,
       },
-      order_meta: { return_url: returnUrl(attempt.id, "cashfree") },
+      order_meta: { return_url: returnUrl(attempt.id, "cashfree", false, !attempt.userId) },
     }),
   });
   if (typeof body.payment_session_id !== "string") throw new AppError(502, "PAYMENT_PROVIDER_ERROR", "Cashfree did not create a checkout session.");

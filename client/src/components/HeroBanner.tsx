@@ -401,6 +401,16 @@ export function HeroBanner({
       {image !== "/images/home/hero.svg" && <Image src={image} alt="" fill priority sizes="100vw" className="object-cover object-center" />}
       <h1 className="sr-only">AirFare Travel Info</h1>
 
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event("open-travel-offers"))}
+        aria-label="Open travel offers"
+        className="fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-2 rounded-l-2xl bg-gradient-to-b from-[#102f67] to-brand px-3 py-4 text-white shadow-xl transition-all hover:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand lg:flex"
+      >
+        <Plane className="size-5" aria-hidden="true" />
+        <span className="text-sm font-bold tracking-wide" style={{ writingMode: "vertical-rl" }}>Travel Offers</span>
+      </button>
+
       <div className={`relative top-12 mx-auto w-full max-w-6xl self-start px-4 sm:top-16 sm:self-auto sm:px-6 lg:px-10 ${mobileFormOpen ? "z-[70] lg:z-10" : "z-10"}`}>
         <div className="mb-4 rounded-3xl border border-white/60 bg-slate-50/95 p-3 shadow-xl shadow-slate-950/15 backdrop-blur lg:hidden">
           <div className="grid grid-cols-4 gap-2">
