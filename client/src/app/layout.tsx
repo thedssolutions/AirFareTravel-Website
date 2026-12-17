@@ -25,6 +25,11 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: defaultDescription,
     metadataBase: new URL(SITE.url),
+    icons: {
+      icon: SITE.popupLogo,
+      shortcut: SITE.popupLogo,
+      apple: SITE.popupLogo,
+    },
     openGraph: {
       siteName: SITE.name,
       type: "website",

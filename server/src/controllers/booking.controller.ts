@@ -3,6 +3,7 @@ import { BookingRequest } from "../models/BookingRequest";
 import { getTravelOfferModel } from "../models/TravelOffer";
 import { User } from "../models/User";
 import { AppError } from "../utils/app-error";
+import { validatePayableAmountCurrency } from "../utils/payment-amount";
 import { createBookingRequestSchema, updateBookingRequestSchema } from "../validators/booking.validators";
 
 export const createBookingRequest: RequestHandler = async (req, res) => {
@@ -51,13 +52,65 @@ export const listBookingRequests: RequestHandler = async (req, res) => {
   res.json({ ok: true, data: { items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } } });
 };
 
+export const listMyBookingRequests: RequestHandler = async (req, res) => {
+  if (!req.auth) throw new AppError(401, "AUTHENTICATION_REQUIRED", "Sign in to continue.");
+  const requests = await BookingRequest.find({ userId: req.auth.userId })
+    .sort({ createdAt: -1 });
+  const items = requests.map((request) => {
+    const data = request.toObject({ flattenMaps: true });
+    return {
+      id: request.id,
+      service: request.service,
+      status: request.status,
+      travelDetails: data.travelDetails,
+      priceSnapshot: request.priceSnapshot,
+      createdAt: request.createdAt,
+    };
+  });
+  res.json({ ok: true, data: { items } });
+};
+
 export const updateBookingRequest: RequestHandler = async (req, res) => {
   const id = String(req.params.id);
   if (!/^[a-f\d]{24}$/i.test(id)) {
     throw new AppError(400, "INVALID_ID", "The booking request ID is invalid.");
   }
-  const { status } = updateBookingRequestSchema.parse(req.body);
-  const item = await BookingRequest.findByIdAndUpdate(id, { $set: { status } }, { new: true, runValidators: true });
+  const input = updateBookingRequestSchema.parse(req.body);
+  if (input.payableAmount !== undefined && input.payableCurrency) {
+    validatePayableAmountCurrency(input.payableAmount, input.payableCurrency);
+  }
+  const item = await BookingRequest.findById(id);
   if (!item) throw new AppError(404, "BOOKING_REQUEST_NOT_FOUND", "This booking request was not found.");
-  res.json({ ok: true, data: { item } });
+  if (item.paymentStatus === "paid" && input.status !== "accepted") {
+    throw new AppError(409, "PAYMENT_ALREADY_COMPLETED", "A paid request cannot be moved to another status.");
+  }
+  if (item.paymentStatus === "paid" &&
+    ((input.payableAmount !== undefined && input.payableAmount !== item.payableAmount) ||
+      (input.payableCurrency !== undefined && input.payableCurrency !== item.payableCurrency))) {
+    throw new AppError(409, "PAYMENT_ALREADY_COMPLETED", "The amount and currency cannot be changed after payment.");
+  }
+  if (item.activePaymentAttemptId && (
+    input.status !== "accepted" ||
+    (input.payableAmount !== undefined && input.payableAmount !== item.payableAmount) ||
+    (input.payableCurrency !== undefined && input.payableCurrency !== item.payableCurrency)
+  )) {
+    throw new AppError(409, "PAYMENT_IN_PROGRESS", "The booking cannot be changed while a payment is in progress.");
+  }
+  const update: Record<string, unknown> = { status: input.status };
+  if (item.paymentStatus === undefined) update.paymentStatus = "unpaid";
+  if (input.payableAmount !== undefined) update.payableAmount = input.payableAmount;
+  if (input.payableCurrency !== undefined) update.payableCurrency = input.payableCurrency;
+  const updatedItem = await BookingRequest.findOneAndUpdate(
+    { _id: item._id, activePaymentAttemptId: null, paymentStatus: item.paymentStatus, status: item.status },
+    { $set: update },
+    { new: true, runValidators: true },
+  );
+  if (!updatedItem) {
+    const currentItem = await BookingRequest.findById(id).select("activePaymentAttemptId");
+    if (currentItem?.activePaymentAttemptId) {
+      throw new AppError(409, "PAYMENT_IN_PROGRESS", "The booking cannot be changed while a payment is in progress.");
+    }
+    throw new AppError(409, "BOOKING_UPDATED", "This booking changed while you were editing it. Reload and try again.");
+  }
+  res.json({ ok: true, data: { item: updatedItem } });
 };

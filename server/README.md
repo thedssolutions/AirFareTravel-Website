@@ -7,9 +7,10 @@ Travel website and future mobile clients. All endpoints are under `/api/v1`.
 
 Flight, hotel, bus, cab, cruise, and holiday search reads offers maintained in
 this API's MongoDB catalogs. These are not live supplier inventories. Booking
-submissions are contact/booking requests only: no payment, supplier reservation,
-ticket, or confirmed booking is created. Connect a travel provider only after
-its API contract and credentials are available.
+submissions are requests, not supplier reservations or issued tickets. Staff
+can confirm a payable amount for an accepted request; a successful gateway
+payment records payment completion but does not reserve supplier inventory or
+issue a ticket.
 
 ## Run locally
 
@@ -167,7 +168,36 @@ Admin booking-request endpoints:
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | `GET` | `/admin/booking-requests?page=1&limit=50&status=pending` | List requests |
-| `PATCH` | `/admin/booking-requests/:id` | Set status to `contacted`, `accepted`, `declined`, or `cancelled` |
+| `PATCH` | `/admin/booking-requests/:id` | Set status; accepting requires a positive `payableAmount` and ISO `payableCurrency` |
+
+### Customer payments
+
+An authenticated customer can pay only an admin-accepted request that has a
+server-stored amount/currency and has not already been paid. The customer never
+submits an amount. Provider order creation, callbacks, and PayPal/Cashfree
+status verification are handled by the API.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/payments/payable-bookings` | List the signed-in customer's accepted unpaid requests and configured gateways |
+| `POST` | `/payments` | Create checkout for `{ "bookingRequestId": "...", "gateway": "paypal" }` (gateway may be `cashfree`, `ccavenue`, or `sabpaisa`) |
+| `POST` | `/payments/:attemptId/verify` | Verify a PayPal or Cashfree attempt; PayPal body includes the returned `providerOrderId` |
+| `POST` | `/payments/webhook/cashfree` | Verify signed Cashfree payment webhooks and reconcile successful payments |
+| `POST` | `/payments/callback/ccavenue?attemptId=...` | CCAvenue encrypted form callback |
+| `POST` | `/payments/callback/sabpaisa?attemptId=...` | SabPaisa encrypted form callback |
+| `GET` | `/admin/payments?page=1&limit=50&status=paid&gateway=cashfree` | List payment attempts and summary totals; requires the `bookingRequests` staff permission |
+
+Configure gateway credentials in `server/.env` using `.env.example`. The
+customer page only enables gateways with complete server-side credentials.
+PayPal and Cashfree default to sandbox. Cashfree and SabPaisa checkout require
+INR; CCAvenue currency support depends on the merchant account. Configure
+`PAYMENT_RETURN_URL` and `PUBLIC_API_URL` to public HTTPS URLs in production,
+and register `POST /api/v1/payments/webhook/cashfree` as the Cashfree payment
+webhook plus the callback URLs with each gateway. Pending attempts keep the
+confirmed booking amount locked until a verified success/failure result arrives;
+contact support if a provider never returns a final result. Test each merchant account
+in its sandbox before switching to production. Never put merchant secrets in
+either frontend environment.
 
 ## Configuration and operations
 

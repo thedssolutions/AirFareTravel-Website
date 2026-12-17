@@ -20,6 +20,8 @@ const inputClass =
 export default function TravelBookingRequests() {
   const [requests, setRequests] = useState<TravelBookingRequest[]>([]);
   const [statusById, setStatusById] = useState<Record<string, Exclude<BookingRequestStatus, "pending"> | "">>({});
+  const [amountById, setAmountById] = useState<Record<string, string>>({});
+  const [currencyById, setCurrencyById] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -48,7 +50,16 @@ export default function TravelBookingRequests() {
     setError("");
     setNotice("");
     try {
-      await updateTravelBookingRequest(request._id, status);
+      const amountValue = amountById[request._id] || (request.payableAmount ?? request.priceSnapshot?.amount)?.toString() || "";
+      const currencyValue = (currencyById[request._id] || request.payableCurrency || request.priceSnapshot?.currency || "").toUpperCase();
+      if (status === "accepted" && (!Number.isFinite(Number(amountValue)) || Number(amountValue) <= 0 || !/^[A-Z]{3}$/.test(currencyValue))) {
+        setError("Enter a positive payable amount and a 3-letter currency before accepting this request.");
+        return;
+      }
+      await updateTravelBookingRequest(request._id, {
+        status,
+        ...(status === "accepted" ? { payableAmount: Number(amountValue), payableCurrency: currencyValue } : {}),
+      });
       setNotice(`Request for ${request.customerName} updated.`);
       setStatusById((current) => ({ ...current, [request._id]: "" }));
       await reload();
@@ -75,7 +86,7 @@ export default function TravelBookingRequests() {
         ) : requests.length === 0 ? (
           <p className="p-5 text-sm text-gray-500">No booking requests have been received.</p>
         ) : (
-          <table className="w-full min-w-[1050px] text-start text-sm">
+          <table className="w-full min-w-[1400px] text-start text-sm">
             <thead className="bg-gray-50 text-gray-600 dark:bg-gray-900 dark:text-gray-300">
               <tr>
                 <th className="px-4 py-3 text-start font-medium">Customer</th>
@@ -83,6 +94,8 @@ export default function TravelBookingRequests() {
                 <th className="px-4 py-3 text-start font-medium">Request</th>
                 <th className="px-4 py-3 text-start font-medium">Received</th>
                 <th className="px-4 py-3 text-start font-medium">Status</th>
+                <th className="px-4 py-3 text-start font-medium">Payable amount</th>
+                <th className="px-4 py-3 text-start font-medium">Currency</th>
                 <th className="px-4 py-3 text-start font-medium">Update</th>
               </tr>
             </thead>
@@ -105,6 +118,32 @@ export default function TravelBookingRequests() {
                   </td>
                   <td className="px-4 py-3">{new Date(request.createdAt).toLocaleString()}</td>
                   <td className="px-4 py-3 capitalize">{request.status}</td>
+                  <td className="px-4 py-3">
+                    <label className="sr-only" htmlFor={`amount-${request._id}`}>Payable amount for {request.customerName}</label>
+                    <input
+                      id={`amount-${request._id}`}
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      value={amountById[request._id] ?? request.payableAmount?.toString() ?? request.priceSnapshot?.amount.toString() ?? ""}
+                      onChange={(event) => setAmountById((current) => ({ ...current, [request._id]: event.target.value }))}
+                      className={`${inputClass} w-32`}
+                      placeholder="Amount"
+                    />
+                    {request.paymentStatus === "paid" && <span className="ml-2 text-xs font-medium text-green-700">Paid</span>}
+                  </td>
+                  <td className="px-4 py-3">
+                    <label className="sr-only" htmlFor={`currency-${request._id}`}>Currency for {request.customerName}</label>
+                    <input
+                      id={`currency-${request._id}`}
+                      type="text"
+                      maxLength={3}
+                      value={currencyById[request._id] ?? request.payableCurrency ?? request.priceSnapshot?.currency ?? ""}
+                      onChange={(event) => setCurrencyById((current) => ({ ...current, [request._id]: event.target.value.toUpperCase() }))}
+                      className={`${inputClass} w-24 uppercase`}
+                      placeholder="INR"
+                    />
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <select

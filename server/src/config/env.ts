@@ -13,7 +13,7 @@ const envSchema = z.object({
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(5),
   JWT_SECRET: z.string().min(32).default("local-development-secret-change-before-deploy-123456"),
-  JWT_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
+  JWT_TTL_SECONDS: z.coerce.number().int().positive().default(30 * 24 * 60 * 60),
   ADMIN_SETUP_KEY: z.preprocess(
     (value) => value === "" ? undefined : value,
     z.string().min(32).optional(),
@@ -28,6 +28,23 @@ const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   CLOUDINARY_API_KEY: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   CLOUDINARY_API_SECRET: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  PAYMENT_RETURN_URL: z.string().url().default("http://localhost:3000/my-account/payments"),
+  PAYPAL_CLIENT_ID: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  PAYPAL_CLIENT_SECRET: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  PAYPAL_ENVIRONMENT: z.enum(["sandbox", "production"]).default("sandbox"),
+  CASHFREE_CLIENT_ID: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  CASHFREE_CLIENT_SECRET: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  CASHFREE_ENVIRONMENT: z.enum(["sandbox", "production"]).default("sandbox"),
+  CCAVENUE_MERCHANT_ID: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  CCAVENUE_ACCESS_CODE: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  CCAVENUE_WORKING_KEY: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  CCAVENUE_CHECKOUT_URL: z.string().url().default("https://secure.ccavenue.com/transaction/transaction.do?command=initiateTransaction"),
+  SABPAISA_CLIENT_CODE: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  SABPAISA_TRANS_USERNAME: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  SABPAISA_TRANS_PASSWORD: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
+  SABPAISA_AUTH_KEY: z.preprocess((value) => value === "" ? undefined : value, z.string().length(16).optional()),
+  SABPAISA_AUTH_IV: z.preprocess((value) => value === "" ? undefined : value, z.string().length(16).optional()),
+  SABPAISA_ENVIRONMENT: z.enum(["sandbox", "production"]).default("sandbox"),
 }).superRefine((value, context) => {
   const cloudinarySettings = [
     value.CLOUDINARY_CLOUD_NAME,
@@ -40,6 +57,32 @@ const envSchema = z.object({
       message: "Cloudinary cloud name, API key, and API secret must be configured together.",
       path: ["CLOUDINARY_CLOUD_NAME"],
     });
+  }
+  const paymentSettings = [
+    [value.PAYPAL_CLIENT_ID, value.PAYPAL_CLIENT_SECRET],
+    [value.CASHFREE_CLIENT_ID, value.CASHFREE_CLIENT_SECRET],
+    [value.CCAVENUE_MERCHANT_ID, value.CCAVENUE_ACCESS_CODE, value.CCAVENUE_WORKING_KEY],
+    [value.SABPAISA_CLIENT_CODE, value.SABPAISA_TRANS_USERNAME, value.SABPAISA_TRANS_PASSWORD, value.SABPAISA_AUTH_KEY, value.SABPAISA_AUTH_IV],
+  ];
+  for (const settings of paymentSettings) {
+    if (settings.some(Boolean) && settings.some((setting) => !setting)) {
+      context.addIssue({
+        code: "custom",
+        message: "Each payment gateway must be configured with all of its credentials.",
+        path: ["PAYPAL_CLIENT_ID"],
+      });
+    }
+  }
+  const paymentEnabled = paymentSettings.some((settings) => settings.every(Boolean));
+  if (value.NODE_ENV === "production" && paymentEnabled) {
+    const publicUrls = [value.PUBLIC_API_URL, value.PAYMENT_RETURN_URL].map((url) => new URL(url));
+    if (publicUrls.some((url) => url.protocol !== "https:" || ["localhost", "127.0.0.1"].includes(url.hostname))) {
+      context.addIssue({
+        code: "custom",
+        message: "Production payment callbacks and return pages must use public HTTPS URLs.",
+        path: ["PAYMENT_RETURN_URL"],
+      });
+    }
   }
 });
 
@@ -59,6 +102,12 @@ if (
 
 export const env = {
   ...parsedEnv.data,
+  paymentGatewaysConfigured: {
+    paypal: Boolean(parsedEnv.data.PAYPAL_CLIENT_ID && parsedEnv.data.PAYPAL_CLIENT_SECRET),
+    cashfree: Boolean(parsedEnv.data.CASHFREE_CLIENT_ID && parsedEnv.data.CASHFREE_CLIENT_SECRET),
+    ccavenue: Boolean(parsedEnv.data.CCAVENUE_MERCHANT_ID && parsedEnv.data.CCAVENUE_ACCESS_CODE && parsedEnv.data.CCAVENUE_WORKING_KEY),
+    sabpaisa: Boolean(parsedEnv.data.SABPAISA_CLIENT_CODE && parsedEnv.data.SABPAISA_TRANS_USERNAME && parsedEnv.data.SABPAISA_TRANS_PASSWORD && parsedEnv.data.SABPAISA_AUTH_KEY && parsedEnv.data.SABPAISA_AUTH_IV),
+  },
   cloudinaryConfigured: Boolean(
     parsedEnv.data.CLOUDINARY_CLOUD_NAME &&
     parsedEnv.data.CLOUDINARY_API_KEY &&

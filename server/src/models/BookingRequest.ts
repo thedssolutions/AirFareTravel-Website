@@ -2,6 +2,7 @@ import { Schema, model, models } from "mongoose";
 import type { OfferPriceUnit, OfferService } from "./TravelOffer";
 
 export type BookingRequestStatus = "pending" | "contacted" | "accepted" | "declined" | "cancelled";
+export type BookingPaymentStatus = "unpaid" | "paid";
 
 export interface BookingRequestRecord {
   service: OfferService;
@@ -18,6 +19,11 @@ export interface BookingRequestRecord {
     currency: string;
     unit: OfferPriceUnit;
   };
+  payableAmount?: number;
+  payableCurrency?: string;
+  paymentStatus: BookingPaymentStatus;
+  activePaymentAttemptId?: Schema.Types.ObjectId;
+  completedPaymentAttemptId?: Schema.Types.ObjectId;
   status: BookingRequestStatus;
   createdAt: Date;
   updatedAt: Date;
@@ -39,6 +45,11 @@ const bookingRequestSchema = new Schema<BookingRequestRecord>(
       currency: { type: String, uppercase: true, match: /^[A-Z]{3}$/ },
       unit: { type: String, enum: ["per_person", "per_night", "per_seat", "per_trip", "per_vehicle", "per_package"] },
     },
+    payableAmount: { type: Number, min: 0 },
+    payableCurrency: { type: String, uppercase: true, match: /^[A-Z]{3}$/ },
+    paymentStatus: { type: String, enum: ["unpaid", "paid"], default: "unpaid", index: true },
+    activePaymentAttemptId: { type: Schema.Types.ObjectId, ref: "PaymentAttempt" },
+    completedPaymentAttemptId: { type: Schema.Types.ObjectId, ref: "PaymentAttempt" },
     status: {
       type: String,
       enum: ["pending", "contacted", "accepted", "declined", "cancelled"],

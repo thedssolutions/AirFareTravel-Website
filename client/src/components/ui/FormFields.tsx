@@ -1,11 +1,11 @@
-import { useState, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 type Common = { label: string; name: string; error?: string; hint?: string; wrapperClassName?: string };
 
-function Wrap({ label, name, error, hint, wrapperClassName = "", children, required }: Common & { children: React.ReactNode; required?: boolean }) {
+function Wrap({ label, name, error, hint, wrapperClassName = "", children, required, labelClassName = "label" }: Common & { children: ReactNode; required?: boolean; labelClassName?: string }) {
   return (
     <div className={wrapperClassName}>
-      <label htmlFor={name} className="label">
+      <label htmlFor={name} className={labelClassName}>
         {label}
         {required && <span className="text-red-600" aria-hidden> *</span>}
       </label>
@@ -18,18 +18,33 @@ function Wrap({ label, name, error, hint, wrapperClassName = "", children, requi
 
 const describe = (name: string, error?: string, hint?: string) => (error ? `${name}-err` : hint ? `${name}-hint` : undefined);
 
-export function TextField({ label, name, error, hint, wrapperClassName, ...rest }: Common & InputHTMLAttributes<HTMLInputElement>) {
+export function TextField({
+  label,
+  name,
+  error,
+  hint,
+  wrapperClassName,
+  labelClassName,
+  leadingIcon,
+  className,
+  ...rest
+}: Common & InputHTMLAttributes<HTMLInputElement> & { labelClassName?: string; leadingIcon?: ReactNode }) {
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = rest.type === "password" || rest.type === "text" && name.toLowerCase().includes("password");
   const inputType = isPassword && rest.type === "password" ? (showPassword ? "text" : "password") : rest.type;
 
   return (
-    <Wrap label={label} name={name} error={error} hint={hint} wrapperClassName={wrapperClassName} required={rest.required}>
-      <div className={isPassword ? "relative" : undefined}>
+    <Wrap label={label} name={name} error={error} hint={hint} wrapperClassName={wrapperClassName} required={rest.required} labelClassName={labelClassName}>
+      <div className={isPassword || leadingIcon ? "relative" : undefined}>
+        {leadingIcon && (
+          <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-slate-500">
+            {leadingIcon}
+          </span>
+        )}
         <input
           id={name}
           name={name}
-          className={`input ${isPassword ? "pr-12" : ""}`}
+          className={`input ${isPassword ? "pr-12" : ""} ${leadingIcon ? "pl-10" : ""} ${className ?? ""}`}
           aria-invalid={error ? true : undefined}
           aria-describedby={describe(name, error, hint)}
           {...rest}

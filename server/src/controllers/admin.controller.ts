@@ -5,6 +5,7 @@ import { Enquiry } from "../models/Enquiry";
 import { OFFER_SERVICES, getTravelOfferModel } from "../models/TravelOffer";
 import { User } from "../models/User";
 import { AppError } from "../utils/app-error";
+import { validatePayableAmountCurrency } from "../utils/payment-amount";
 import {
   adminIdSchema,
   adminListQuerySchema,
@@ -14,7 +15,7 @@ import {
   updateEnquirySchema,
 } from "../validators/admin.validators";
 
-const enquiryStatuses = ["new", "contacted", "closed"] as const;
+const enquiryStatuses = ["new", "contacted", "quoted", "closed"] as const;
 
 function escapedRegex(value: string): RegExp {
   return new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
@@ -61,23 +62,50 @@ export const listAdminEnquiries: RequestHandler = async (req, res) => {
   if (query.status && !enquiryStatuses.includes(query.status as (typeof enquiryStatuses)[number])) {
     throw new AppError(400, "INVALID_STATUS", "The enquiry status filter is invalid.");
   }
-  const filter: Record<string, unknown> = {};
-  if (query.status) filter.status = query.status;
+  const baseFilter: Record<string, unknown> = {};
+  const andFilters: Record<string, unknown>[] = [];
+  if (query.type) {
+    const typeRegex = new RegExp(`^${escapedRegex(query.type)}$`, "i");
+    andFilters.push({ $or: [{ type: typeRegex }, { "fields.service": typeRegex }] });
+  }
   if (query.q) {
     const regex = escapedRegex(query.q);
-    filter.$or = [
+    andFilters.push({ $or: [
       { type: regex },
       { subject: regex },
       { sourcePage: regex },
+      { "fields.service": regex },
       { "fields.name": regex },
+      { "fields.fullName": regex },
       { "fields.email": regex },
+      { "fields.customerEmail": regex },
       { "fields.phone": regex },
-    ];
+      { "fields.mobile": regex },
+      { "fields.from": regex },
+      { "fields.to": regex },
+      { "fields.origin": regex },
+      { "fields.destination": regex },
+      { "fields.departureCity": regex },
+      { "fields.destinationCity": regex },
+      { "fields.route": regex },
+    ] });
   }
+  if (andFilters.length) baseFilter.$and = andFilters;
+  const filter: Record<string, unknown> = { ...baseFilter };
+  if (query.status) filter.status = query.status;
 
-  const [items, total] = await Promise.all([
+  const [items, total, statusCounts, typeGroups] = await Promise.all([
     Enquiry.find(filter).sort({ createdAt: -1 }).skip((query.page - 1) * query.limit).limit(query.limit),
     Enquiry.countDocuments(filter),
+    Enquiry.aggregate<{ _id: string; count: number }>([
+      { $match: baseFilter },
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+    ]),
+    Enquiry.aggregate<{ _id: string }>([
+      { $project: { _id: 0, category: { $ifNull: ["$fields.service", "$type"] } } },
+      { $group: { _id: { $toLower: "$category" } } },
+      { $sort: { _id: 1 } },
+    ]),
   ]);
 
   res.json({
@@ -91,10 +119,16 @@ export const listAdminEnquiries: RequestHandler = async (req, res) => {
         fields: Object.fromEntries(item.fields),
         status: item.status,
         internalNote: item.internalNote ?? "",
+        payableAmount: item.payableAmount,
+        payableCurrency: item.payableCurrency,
+        paymentStatus: item.paymentStatus ?? "inactive",
+        paymentInProgress: Boolean(item.activePaymentAttemptId),
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
       })),
       pagination: { page: query.page, limit: query.limit, total, pages: Math.ceil(total / query.limit) },
+      statusCounts: Object.fromEntries(statusCounts.map(({ _id, count }) => [_id, count])),
+      types: typeGroups.map(({ _id }) => _id),
     },
   });
 };
@@ -102,25 +136,79 @@ export const listAdminEnquiries: RequestHandler = async (req, res) => {
 export const updateAdminEnquiry: RequestHandler = async (req, res) => {
   const id = parseId(String(req.params.id));
   const input = updateEnquirySchema.parse(req.body);
-  const enquiry = await Enquiry.findByIdAndUpdate(
-    id,
-    { $set: input },
+  const enquiry = await Enquiry.findById(id);
+  if (!enquiry) throw new AppError(404, "ENQUIRY_NOT_FOUND", "This enquiry was not found.");
+  const changesPayment = input.paymentActive !== undefined ||
+    input.payableAmount !== undefined ||
+    input.payableCurrency !== undefined;
+  const amountChanged = input.payableAmount !== undefined && input.payableAmount !== enquiry.payableAmount;
+  const currencyChanged = input.payableCurrency !== undefined && input.payableCurrency !== enquiry.payableCurrency;
+  if (enquiry.paymentStatus === "paid" && changesPayment) {
+    throw new AppError(409, "PAYMENT_ALREADY_COMPLETED", "A completed payment cannot be changed.");
+  }
+  if (enquiry.activePaymentAttemptId && (amountChanged || currencyChanged || input.paymentActive === false)) {
+    throw new AppError(409, "PAYMENT_IN_PROGRESS", "The amount cannot be changed while a payment is in progress.");
+  }
+  const payableAmount = input.payableAmount ?? enquiry.payableAmount;
+  const payableCurrency = input.payableCurrency ?? enquiry.payableCurrency;
+  if ((input.paymentActive || input.payableAmount !== undefined || input.payableCurrency !== undefined) &&
+    payableAmount !== undefined && payableCurrency) {
+    validatePayableAmountCurrency(payableAmount, payableCurrency);
+  }
+
+  const update: Record<string, unknown> = {};
+  if (input.status !== undefined) update.status = input.status;
+  if (input.internalNote !== undefined) update.internalNote = input.internalNote;
+  if (input.payableAmount !== undefined) update.payableAmount = input.payableAmount;
+  if (input.payableCurrency !== undefined) update.payableCurrency = input.payableCurrency;
+  if (input.paymentActive === true) {
+    const email = [...enquiry.fields.entries()]
+      .find(([key]) => ["email", "customeremail"].includes(key.toLowerCase().replace(/[^a-z]/g, "")))?.[1]
+      ?.trim().toLowerCase();
+    if (!email) throw new AppError(400, "CUSTOMER_EMAIL_REQUIRED", "Add a customer email to this enquiry before activating payment.");
+    const customer = await User.findOne({ role: "customer", email }).select("_id");
+    if (!customer) {
+      throw new AppError(409, "CUSTOMER_ACCOUNT_NOT_FOUND", "No customer account matches this enquiry email. The customer must create an account with this email before payment can be activated.");
+    }
+    update.paymentStatus = "unpaid";
+    update.customerUserId = customer._id;
+  } else if (input.paymentActive === false) {
+    update.paymentStatus = "inactive";
+  }
+
+  const filter: Record<string, unknown> = {
+    _id: enquiry._id,
+    paymentStatus: enquiry.paymentStatus === "inactive"
+      ? { $in: ["inactive", null] }
+      : enquiry.paymentStatus,
+    activePaymentAttemptId: enquiry.activePaymentAttemptId ?? null,
+  };
+  const updated = await Enquiry.findOneAndUpdate(
+    filter,
+    {
+      ...(Object.keys(update).length ? { $set: update } : {}),
+      ...(input.paymentActive === false ? { $unset: { customerUserId: 1 } } : {}),
+    },
     { new: true, runValidators: true },
   );
-  if (!enquiry) throw new AppError(404, "ENQUIRY_NOT_FOUND", "This enquiry was not found.");
+  if (!updated) throw new AppError(409, "ENQUIRY_CHANGED", "This enquiry changed while you were editing it. Reload and try again.");
   res.json({
     ok: true,
     data: {
       item: {
-        id: enquiry.id,
-        type: enquiry.type,
-        subject: enquiry.subject,
-        sourcePage: enquiry.sourcePage,
-        fields: Object.fromEntries(enquiry.fields),
-        status: enquiry.status,
-        internalNote: enquiry.internalNote ?? "",
-        createdAt: enquiry.createdAt,
-        updatedAt: enquiry.updatedAt,
+        id: updated.id,
+        type: updated.type,
+        subject: updated.subject,
+        sourcePage: updated.sourcePage,
+        fields: Object.fromEntries(updated.fields),
+        status: updated.status,
+        internalNote: updated.internalNote ?? "",
+        payableAmount: updated.payableAmount,
+        payableCurrency: updated.payableCurrency,
+        paymentStatus: updated.paymentStatus ?? "inactive",
+        paymentInProgress: Boolean(updated.activePaymentAttemptId),
+        createdAt: updated.createdAt,
+        updatedAt: updated.updatedAt,
       },
     },
   });

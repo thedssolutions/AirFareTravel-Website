@@ -18,4 +18,14 @@ export const createBookingRequestSchema = z.object({
 
 export const updateBookingRequestSchema = z.object({
   status: z.enum(["contacted", "accepted", "declined", "cancelled"]),
-}).strict();
+  payableAmount: z.number().positive().max(100_000_000).optional(),
+  payableCurrency: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/).optional(),
+}).strict().superRefine((input, context) => {
+  if (input.status === "accepted" && (!input.payableAmount || !input.payableCurrency)) {
+    context.addIssue({
+      code: "custom",
+      message: "Set a positive payable amount and currency before accepting this request.",
+      path: ["payableAmount"],
+    });
+  }
+});

@@ -10,7 +10,7 @@ AirFare Travel is a travel booking and enquiry platform with a customer website,
 | Admin portal | `admin` | `http://localhost:3001` | Manage enquiries, booking requests, customers, travel catalog, CMS content, blogs, and media |
 | REST API | `server` | `http://localhost:5000/api/v1` | Authentication, application APIs, MongoDB persistence, and media management |
 
-Customer bookings are requests for travel assistance. They are not confirmed supplier reservations or issued tickets; payments, live inventory, and supplier bookings need separate provider integrations.
+Customer bookings are requests for travel assistance. Staff can accept a request, set its payable amount, and collect payment through configured PayPal, Cashfree, CCAvenue, or SabPaisa accounts. Payment does not confirm supplier inventory or issue a ticket.
 
 ## Requirements
 
@@ -34,7 +34,7 @@ Install dependencies separately in `server`, `client`, and `admin`; there is no 
    - Replace `JWT_SECRET` with a unique value of at least 32 characters.
    - Set `ADMIN_SETUP_KEY` to a private value of at least 32 characters.
    - Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`.
-   - Keep `CLOUDINARY_API_SECRET`, `JWT_SECRET`, and `ADMIN_SETUP_KEY` on the server only.
+   - Add gateway merchant credentials from `server/.env.example` for any providers you will enable. Keep all gateway secrets, `CLOUDINARY_API_SECRET`, `JWT_SECRET`, and `ADMIN_SETUP_KEY` on the server only.
 
 3. Configure both frontend environment files:
 

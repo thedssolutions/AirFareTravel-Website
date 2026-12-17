@@ -140,6 +140,7 @@
       "orders": "Orders",
       "travelCatalog": "Travel catalog",
       "bookingRequests": "Booking requests",
+      "payments": "Payments",
       "subadmins": "Sub-Admins"
     },
     "widget": {

@@ -82,6 +82,7 @@ test("protects admin operations, CMS, blog, and media endpoints", async () => {
     const paths = [
       "/api/v1/admin/dashboard",
       "/api/v1/admin/enquiries",
+      "/api/v1/admin/payments",
       "/api/v1/admin/customers",
       "/api/v1/admin/content/header",
       "/api/v1/admin/blogs",
@@ -94,6 +95,62 @@ test("protects admin operations, CMS, blog, and media endpoints", async () => {
 
     assert.equal(responses.length, paths.length);
     assert.ok(responses.every((response) => response.status === 401));
+  } finally {
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
+  }
+});
+
+test("account data and device routes require an authenticated user", async () => {
+  const server = app.listen(0, "127.0.0.1");
+
+  try {
+    await once(server, "listening");
+    const address = server.address() as AddressInfo;
+    const paths = [
+      "/api/v1/auth/me/travellers",
+      "/api/v1/auth/me/sessions",
+      "/api/v1/auth/me/sessions/507f1f77bcf86cd799439011",
+      "/api/v1/auth/me/sessions/revoke-others",
+      "/api/v1/wishlist",
+      "/api/v1/booking-requests/mine",
+      "/api/v1/payments/options",
+      "/api/v1/payments/payable-bookings",
+    ];
+    const responses = await Promise.all(paths.map((path) =>
+      fetch(`http://127.0.0.1:${address.port}${path}`, {
+        method: path.includes("/507f1f77") ? "DELETE" : path.endsWith("/revoke-others") ? "POST" : "GET",
+      }),
+    ));
+
+    assert.ok(responses.every((response) => response.status === 401));
+  } finally {
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
+  }
+});
+
+test("requires authentication before creating a payment attempt", async () => {
+  const server = app.listen(0, "127.0.0.1");
+
+  try {
+    await once(server, "listening");
+    const address = server.address() as AddressInfo;
+    const response = await fetch(`http://127.0.0.1:${address.port}/api/v1/payments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        bookingRequestId: "507f1f77bcf86cd799439011",
+        gateway: "paypal",
+      }),
+    });
+
+    assert.equal(response.status, 401);
+    const body = await response.json() as { ok: boolean; error: { code: string } };
+    assert.equal(body.ok, false);
+    assert.equal(body.error.code, "AUTHENTICATION_REQUIRED");
   } finally {
     await new Promise<void>((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));

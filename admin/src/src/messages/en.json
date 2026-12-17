@@ -135,7 +135,8 @@
       "seoManagement": "SEO",
       "blogManagement": "Blog Management",
       "customers": "Customers",
-      "orders": "Orders"
+      "orders": "Orders",
+      "payments": "Payments"
     },
     "widget": {
       "title": "#1 Tailwind CSS Dashboard",

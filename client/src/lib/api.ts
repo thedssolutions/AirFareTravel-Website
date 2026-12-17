@@ -22,6 +22,7 @@ export async function submitEnquiry(payload: EnquiryPayload): Promise<SubmitResu
   try {
     const res = await fetch(CONFIG.enquiryEndpoint, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...payload, sourcePage: typeof window !== "undefined" ? window.location.pathname : undefined }),
       signal: controller.signal,

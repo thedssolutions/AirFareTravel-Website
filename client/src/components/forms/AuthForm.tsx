@@ -6,6 +6,7 @@ import { isEmail, isPhone, type Errors } from "@/lib/validation";
 import { TextField } from "@/components/ui/FormFields";
 import { ApiError } from "@/lib/api-client";
 import { registerAccount, requestPasswordReset, resetPassword, signIn, type AccountUser } from "@/lib/auth-api";
+import { LockKeyhole, Mail, Phone, UserRound } from "lucide-react";
 
 export type AuthMode = "signin" | "signup" | "reset" | "new-password";
 
@@ -15,12 +16,16 @@ export default function AuthForm({
   onValid,
   resetToken,
   onSuccess,
+  variant = "default",
+  onLinkClick,
 }: {
   mode: AuthMode;
   onModeChange?: (m: AuthMode) => void;
   onValid?: (values: Record<string, string>) => void;
   resetToken?: string;
   onSuccess?: (user?: AccountUser) => void;
+  variant?: "default" | "portal";
+  onLinkClick?: () => void;
 }) {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -94,26 +99,99 @@ export default function AuthForm({
     }
   }
 
+  const isPortal = variant === "portal";
+  const portalLabelClass = isPortal ? "sr-only" : undefined;
+  const portalFieldClass = isPortal
+    ? "h-10 rounded-xl border-slate-300 !pl-11 pr-4 text-sm shadow-none placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
+    : undefined;
+
   return (
-    <form onSubmit={submit} noValidate className="space-y-3">
+    <form onSubmit={submit} noValidate className={isPortal ? "space-y-1.5" : "space-y-3"}>
       {mode === "signup" && (
         <>
-          <TextField label="Full name" name="name" autoComplete="name" error={errors.name} />
-          <TextField label="Phone" name="phone" type="tel" autoComplete="tel" error={errors.phone} />
+          <TextField
+            label="Full Name"
+            name="name"
+            autoComplete="name"
+            placeholder={isPortal ? "Full Name" : undefined}
+            leadingIcon={isPortal ? <UserRound className="size-5" aria-hidden="true" /> : undefined}
+            labelClassName={portalLabelClass}
+            className={portalFieldClass}
+            error={errors.name}
+          />
         </>
       )}
-      {mode !== "new-password" && <TextField label="Email" name="email" type="email" autoComplete="email" error={errors.email} />}
-      {(mode === "signin" || mode === "signup" || mode === "new-password") && <TextField label="Password" name="password" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} error={errors.password} />}
+      {mode !== "new-password" && (
+        <TextField
+          label={isPortal ? "Email Address" : "Email"}
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder={isPortal ? "Enter your email address" : undefined}
+          leadingIcon={isPortal ? <Mail className="size-5" aria-hidden="true" /> : undefined}
+          labelClassName={portalLabelClass}
+          className={portalFieldClass}
+          error={errors.email}
+        />
+      )}
+      {mode === "signup" && (
+        <TextField
+          label="Mobile Number"
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          placeholder={isPortal ? "Enter Mobile Number" : undefined}
+          leadingIcon={isPortal ? <Phone className="size-5" aria-hidden="true" /> : undefined}
+          labelClassName={portalLabelClass}
+          className={portalFieldClass}
+          error={errors.phone}
+        />
+      )}
+      {(mode === "signin" || mode === "signup" || mode === "new-password") && (
+        <TextField
+          label={mode === "signup" ? "Create Password" : "Password"}
+          name="password"
+          type="password"
+          autoComplete={mode === "signin" ? "current-password" : "new-password"}
+          placeholder={isPortal ? (mode === "signup" ? "Create Password" : "Enter your password") : undefined}
+          leadingIcon={isPortal ? <LockKeyhole className="size-5" aria-hidden="true" /> : undefined}
+          labelClassName={portalLabelClass}
+          className={portalFieldClass}
+          error={errors.password}
+        />
+      )}
       {(mode === "signup" || mode === "new-password") && (
         <>
-          <TextField label="Confirm password" name="confirm" type="password" autoComplete="new-password" error={errors.confirm} />
+          <TextField
+            label="Confirm Password"
+            name="confirm"
+            type="password"
+            autoComplete="new-password"
+            placeholder={isPortal ? "Confirm Password" : undefined}
+            leadingIcon={isPortal ? <LockKeyhole className="size-5" aria-hidden="true" /> : undefined}
+            labelClassName={portalLabelClass}
+            className={portalFieldClass}
+            error={errors.confirm}
+          />
           {mode === "new-password" && errors.resetToken && <p role="alert" className="text-xs font-medium text-red-600">{errors.resetToken}</p>}
         </>
       )}
+      {isPortal && mode === "signin" && (
+        <div className="flex justify-end">
+          <Link href="/my-account/lost-password" onClick={onLinkClick} className="text-sm font-medium text-blue-600 hover:underline">
+            Forgot Password?
+          </Link>
+        </div>
+      )}
       {mode === "signup" && (
         <>
-          <label className="flex items-center gap-2 text-xs text-slate-600">
-            <input type="checkbox" name="terms" value="yes" className="accent-brand" /> I agree to the <Link href="/term-condition" className="text-brand underline">Terms &amp; Conditions</Link>
+          <label className={`flex items-start gap-2 text-xs ${isPortal ? "text-slate-600" : "text-slate-600"}`}>
+            <input type="checkbox" name="terms" value="yes" className="mt-0.5 size-4 shrink-0 accent-brand" />
+            <span>
+              I agree to the{" "}
+              <Link href="/term-condition" onClick={onLinkClick} className="text-blue-600 hover:underline">Terms &amp; Conditions</Link>
+              {isPortal && <> and <Link href="/privacy-policy" onClick={onLinkClick} className="text-blue-600 hover:underline">Privacy Policy</Link></>}
+            </span>
           </label>
           {errors.terms && <p role="alert" className="text-xs font-medium text-red-600">{errors.terms}</p>}
         </>
@@ -125,8 +203,11 @@ export default function AuthForm({
         </div>
       )}
 
-      <button type="submit" disabled={status === "loading"} className="btn-primary w-full disabled:opacity-60">
-        {status === "loading" ? "Please wait…" : mode === "signup" ? "Sign Up" : mode === "reset" ? "Send Reset Link" : mode === "new-password" ? "Reset Password" : "Sign In"}
+      <button type="submit" disabled={status === "loading"} className={isPortal
+        ? "flex h-11 w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-800 text-base font-semibold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+        : "btn-primary w-full disabled:opacity-60"}>
+        {isPortal && mode !== "reset" && mode !== "new-password" && <span aria-hidden="true">✈</span>}
+        {status === "loading" ? "Please wait…" : mode === "signup" ? (isPortal ? "Register Now" : "Sign Up") : mode === "reset" ? "Send Reset Link" : mode === "new-password" ? "Reset Password" : (isPortal ? "Login" : "Sign In")}
       </button>
 
       {onModeChange && (

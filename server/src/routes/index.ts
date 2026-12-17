@@ -8,10 +8,12 @@ import { adminHolidaysRouter, holidaysRouter } from "./holidays.routes";
 import { adminHotelsRouter, hotelsRouter } from "./hotels.routes";
 import { authRouter } from "./auth.routes";
 import { adminBookingRequestRouter, bookingRequestRouter } from "./booking.routes";
+import { wishlistRouter } from "./wishlist.routes";
 import { enquiryRouter } from "./enquiry.routes";
 import { adminRouter } from "./admin.routes";
 import { publicBlogRouter } from "./blog.routes";
 import { getPublishedContent } from "../controllers/content.controller";
+import { paymentRouter } from "./payment.routes";
 
 export const apiRouter = Router();
 
@@ -31,7 +33,9 @@ apiRouter.use("/blogs", publicBlogRouter);
 apiRouter.get("/content/:key", getPublishedContent);
 apiRouter.use("/admin", adminRouter);
 apiRouter.use("/auth", authRouter);
+apiRouter.use("/wishlist", wishlistRouter);
 apiRouter.use("/booking-requests", bookingRequestRouter);
+apiRouter.use("/payments", paymentRouter);
 apiRouter.use("/admin/booking-requests", adminBookingRequestRouter);
 apiRouter.use("/flights", flightsRouter);
 apiRouter.use("/hotels", hotelsRouter);

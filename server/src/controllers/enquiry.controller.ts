@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import type { ParamsDictionary } from "express-serve-static-core";
 import type { ParsedQs } from "qs";
 import { Enquiry } from "../models/Enquiry";
+import { User } from "../models/User";
 import type { EnquiryLocals } from "../validators/enquiry.validator";
 
 export const createEnquiry: RequestHandler<
@@ -10,7 +11,7 @@ export const createEnquiry: RequestHandler<
   unknown,
   ParsedQs,
   EnquiryLocals
-> = async (_req, res) => {
+> = async (req, res) => {
   const input = res.locals.validatedEnquiry;
 
   if (Object.values(input.fields).every((value) => value.length === 0)) {
@@ -29,11 +30,18 @@ export const createEnquiry: RequestHandler<
   const fields = Object.fromEntries(
     Object.entries(input.fields).filter(([key, value]) => key !== "company_website" && value.length > 0),
   );
+  const submittedEmail = Object.entries(fields).find(([key]) =>
+    ["email", "customeremail"].includes(key.toLowerCase().replace(/[^a-z]/g, "")),
+  )?.[1].toLowerCase();
+  const user = req.auth && submittedEmail
+    ? await User.findOne({ _id: req.auth.userId, role: "customer", email: submittedEmail }).select("_id")
+    : null;
   const enquiry = await Enquiry.create({
     type: input.type,
     subject: input.subject,
     sourcePage: input.sourcePage,
     fields,
+    customerUserId: user?._id,
   });
 
   res.status(201).json({

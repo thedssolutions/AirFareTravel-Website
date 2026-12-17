@@ -21,11 +21,13 @@ import {
 } from "../controllers/content.controller";
 import { adminBlogRouter } from "./blog.routes";
 import { adminMediaRouter } from "./media.routes";
+import { listAdminPayments } from "../controllers/payment.admin.controller";
 
 export const adminRouter = Router();
 
 adminRouter.use(requireAuth, requireStaff);
 adminRouter.get("/dashboard", requirePermission("dashboard"), getAdminDashboard);
+adminRouter.get("/payments", requirePermission("bookingRequests"), authRateLimit, listAdminPayments);
 adminRouter.get("/enquiries", requirePermission("enquiries"), authRateLimit, listAdminEnquiries);
 adminRouter.patch("/enquiries/:id", requirePermission("enquiries"), authRateLimit, updateAdminEnquiry);
 adminRouter.get("/customers", requirePermission("customerAccounts"), authRateLimit, listAdminCustomers);

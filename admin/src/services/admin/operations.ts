@@ -1,6 +1,6 @@
 import { apiRequest } from "@/lib/api-client";
 
-export type EnquiryStatus = "new" | "contacted" | "closed";
+export type EnquiryStatus = "new" | "contacted" | "quoted" | "closed";
 export type AdminEnquiry = {
   id: string;
   type: string;
@@ -9,6 +9,10 @@ export type AdminEnquiry = {
   fields: Record<string, string>;
   status: EnquiryStatus;
   internalNote: string;
+  payableAmount?: number;
+  payableCurrency?: string;
+  paymentStatus: "inactive" | "unpaid" | "paid";
+  paymentInProgress?: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -49,6 +53,11 @@ type Paginated<T> = {
   pagination: { page: number; limit: number; total: number; pages: number };
 };
 
+export type AdminEnquiriesPage = Paginated<AdminEnquiry> & {
+  statusCounts: Record<string, number>;
+  types: string[];
+};
+
 export async function getDashboardMetrics(): Promise<DashboardMetrics> {
   const response = await apiRequest<{ ok: true; data: DashboardMetrics }>("/admin/dashboard");
   return response.data;
@@ -59,17 +68,25 @@ export async function listAdminEnquiries(input: {
   limit: number;
   q?: string;
   status?: EnquiryStatus;
-}): Promise<Paginated<AdminEnquiry>> {
+  type?: string;
+}): Promise<AdminEnquiriesPage> {
   const query = new URLSearchParams({ page: String(input.page), limit: String(input.limit) });
   if (input.q) query.set("q", input.q);
   if (input.status) query.set("status", input.status);
-  const response = await apiRequest<{ ok: true; data: Paginated<AdminEnquiry> }>(`/admin/enquiries?${query}`);
+  if (input.type) query.set("type", input.type);
+  const response = await apiRequest<{ ok: true; data: AdminEnquiriesPage }>(`/admin/enquiries?${query}`);
   return response.data;
 }
 
 export async function updateAdminEnquiry(
   id: string,
-  input: { status: EnquiryStatus; internalNote: string },
+  input: {
+    status?: EnquiryStatus;
+    internalNote?: string;
+    paymentActive?: boolean;
+    payableAmount?: number;
+    payableCurrency?: string;
+  },
 ): Promise<AdminEnquiry> {
   const response = await apiRequest<{ ok: true; data: { item: AdminEnquiry } }>(
     `/admin/enquiries/${encodeURIComponent(id)}`,

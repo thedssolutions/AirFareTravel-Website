@@ -1,6 +1,7 @@
 import {
   BoxIcon,
   CalendarIcon,
+  DollarIcon,
   FileIcon,
   LayoutGridIcon,
   ListIcon,
@@ -41,6 +42,11 @@ export const navItems: NavItem[] = [
     key: "bookingRequests",
     icon: <FileIcon className="size-6" />,
     path: "/booking-requests",
+  },
+  {
+    key: "payments",
+    icon: <DollarIcon className="size-6" />,
+    path: "/payments",
   },
   {
     key: "websiteCms",

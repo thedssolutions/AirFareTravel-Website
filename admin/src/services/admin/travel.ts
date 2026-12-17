@@ -41,6 +41,9 @@ export type TravelBookingRequest = {
     unit: string;
   };
   status: BookingRequestStatus;
+  payableAmount?: number;
+  payableCurrency?: string;
+  paymentStatus?: "unpaid" | "paid";
   createdAt: string;
 };
 
@@ -106,13 +109,17 @@ export async function listTravelBookingRequests(): Promise<
 
 export async function updateTravelBookingRequest(
   id: string,
-  status: Exclude<BookingRequestStatus, "pending">,
+  input: {
+    status: Exclude<BookingRequestStatus, "pending">;
+    payableAmount?: number;
+    payableCurrency?: string;
+  },
 ): Promise<TravelBookingRequest> {
   const response = await apiRequest<ItemResponse<TravelBookingRequest>>(
     `/admin/booking-requests/${encodeURIComponent(id)}`,
     {
       method: "PATCH",
-      body: JSON.stringify({ status }),
+      body: JSON.stringify(input),
     },
   );
   return response.data.item;

@@ -11,6 +11,7 @@ function permissionForPath(pathname: string): AdminPermission | null {
   if (pathname.startsWith("/accounts") || pathname.startsWith("/customers")) return "customerAccounts";
   if (pathname.startsWith("/enquiries")) return "enquiries";
   if (pathname.startsWith("/booking-requests")) return "bookingRequests";
+  if (pathname.startsWith("/payments")) return "bookingRequests";
   if (
     pathname.startsWith("/blogs") ||
     pathname.startsWith("/homepage") ||

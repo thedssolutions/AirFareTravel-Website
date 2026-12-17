@@ -13,6 +13,7 @@ export async function submitEnquiry(payload: EnquiryPayload): Promise<void> {
   try {
     const res = await fetch(CONFIG.enquiryEndpoint, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         type: payload.service,

@@ -9,7 +9,7 @@ import About from "@/components/About";
 import FAQSection from "@/components/ui/FAQSection";
 import CTASection from "@/components/ui/CTASection";
 import { HOME_FAQS } from "@/lib/content";
-import PaperPlaneAnimation from "@/components/PaperPlaneAnimation";
+// import PaperPlaneAnimation from "@/components/PaperPlaneAnimation";
 // import { SiteHeader } from "@/components/SiteHeader_2";
 
 import {HeroBanner} from "@/components/HeroBanner";
@@ -59,7 +59,7 @@ export default async function Home() {
 
   return (
     <>
-      <PaperPlaneAnimation />
+      {/* <PaperPlaneAnimation /> */}
       {homepage?.sections?.length ? (
         <PublishedHomepage sections={homepage.sections} />
       ) : (

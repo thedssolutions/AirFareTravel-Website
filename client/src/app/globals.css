@@ -126,6 +126,10 @@ h1, h2, h3, h4 {
   filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.15));
 }
 
+body.auth-modal-open .paper-plane-cursor {
+  display: none;
+}
+
 @media (hover: none), (pointer: coarse) {
   .paper-plane-cursor {
     display: none;

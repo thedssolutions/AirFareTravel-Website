@@ -15,12 +15,14 @@ import {
   X,
   ChevronDown,
   Bus, Ship, CarFront, Coins, GraduationCap, Globe2, Package, BriefcaseBusiness, Building2, BookOpen, PhoneCall,
+  Heart, CreditCard, UserRound,
 } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
 import { NAV, SERVICES, CURRENCIES, SITE } from "@/lib/data";
 import type { PublishedHeader } from "@/lib/public-content";
 import { isSafePublicUrl } from "@/lib/public-url";
+import { getUserInitials } from "@/lib/user-profile";
 import LoginModal from "./LoginModal";
 
 const MORE = [
@@ -55,6 +57,33 @@ const STYLE = {
 const BUTTON_BASE =
   "inline-flex items-center justify-center rounded-lg px-6 py-3 text-xs font-bold uppercase tracking-wide transition-all";
 
+const ACCOUNT_MENU_ITEMS = [
+  {
+    label: "My Profile",
+    description: "Manage your profile and account details",
+    href: "/my-account",
+    icon: UserRound,
+  },
+  {
+    label: "Wishlist",
+    description: "Save your favourite travel options",
+    href: "/my-account/wishlist",
+    icon: Heart,
+  },
+  {
+    label: "My Trips",
+    description: "View your bookings and travel plans",
+    href: "/my-account/trips",
+    icon: Luggage,
+  },
+  {
+    label: "Make a payment",
+    description: "Complete any pending payments",
+    href: "/my-account/payments",
+    icon: CreditCard,
+  },
+];
+
 export default function SiteHeader({ settings }: { settings?: PublishedHeader | null }) {
   const pathname = usePathname();
   const panelId = useId();
@@ -62,9 +91,10 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
   const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [currencyOpen, setCurrencyOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [currency, setCurrency] = useState(CURRENCIES[0]);
   const [loginOpen, setLoginOpen] = useState(false);
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, error: authError } = useAuth();
   const hasShownGuestLogin = useRef(false);
   const navItems = settings?.navItems?.filter((item) => item.enabled && isSafePublicUrl(item.url)).map((item) => ({ label: item.label, href: item.url })) ?? NAV;
   const moreItems = settings
@@ -78,24 +108,30 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
   const moreRef = useRef<HTMLLIElement>(null);
   const moreCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const currencyRef = useRef<HTMLDivElement>(null);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   // Close menus after navigation
   useEffect(() => {
     setOpen(false);
     setMoreOpen(false);
     setCurrencyOpen(false);
+    setProfileMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!user) setProfileMenuOpen(false);
+  }, [user]);
 
   useEffect(() => {
     if (user) {
       hasShownGuestLogin.current = false;
       return;
     }
-    if (isLoading || pathname.startsWith("/my-account") || hasShownGuestLogin.current) return;
+    if (isLoading || authError || hasShownGuestLogin.current) return;
 
     hasShownGuestLogin.current = true;
     setLoginOpen(true);
-  }, [isLoading, pathname, user]);
+  }, [authError, isLoading, pathname, user]);
 
   // Escape, outside click and desktop resize
   useEffect(() => {
@@ -110,6 +146,7 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
         setOpen(false);
         setMoreOpen(false);
         setCurrencyOpen(false);
+        setProfileMenuOpen(false);
       }
     };
 
@@ -122,6 +159,10 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
 
       if (!currencyRef.current?.contains(target)) {
         setCurrencyOpen(false);
+      }
+
+      if (!profileMenuRef.current?.contains(target)) {
+        setProfileMenuOpen(false);
       }
     };
 
@@ -175,7 +216,7 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
       </div>
     )}
     <header className={`${settings?.stickyHeader === false ? "" : "sticky top-0"} z-50 px-4 pt-4 sm:px-6 lg:px-10`}>
-      <div className="mx-auto w-full max-w-7xl rounded-xl border border-white/80 bg-white/80 py-3 pl-6 pr-3 shadow-md shadow-black/5 backdrop-blur-2xl backdrop-saturate-200">
+      <div className="mx-auto w-full max-w-7xl rounded-xl border border-white bg-white py-3 pl-6 pr-3 shadow-md shadow-black/5">
 
         <div className="flex items-center justify-between gap-3">
 
@@ -321,14 +362,94 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
               {cta.label}
             </Link>
 
-            {/* Login */}
-            <button
-              type="button"
-              onClick={() => setLoginOpen(true)}
-              className={`${BUTTON_BASE} ${STYLE.solid} shadow-md shadow-black/10 hover:shadow-lg ${STYLE.ring}`}
-            >
-              {user ? user.name : "Login"}
-            </button>
+            {user ? (
+              <div
+                ref={profileMenuRef}
+                className="relative"
+                onMouseEnter={() => setProfileMenuOpen(true)}
+                onMouseLeave={() => setProfileMenuOpen(false)}
+              >
+                <button
+                  type="button"
+                  onClick={() => setProfileMenuOpen(true)}
+                  onFocus={() => setProfileMenuOpen(true)}
+                  aria-label={`Account menu for ${user.name}`}
+                  aria-haspopup="menu"
+                  aria-expanded={profileMenuOpen}
+                  className={`flex items-center gap-2 rounded-full p-1 pr-2 transition hover:bg-slate-100 ${STYLE.ring}`}
+                >
+                  <span className="flex size-10 items-center justify-center overflow-hidden rounded-full bg-emerald-500 text-sm font-bold text-white">
+                    {user.avatarUrl ? (
+                      <Image
+                        src={user.avatarUrl}
+                        alt=""
+                        width={40}
+                        height={40}
+                        unoptimized
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      getUserInitials(user.name)
+                    )}
+                  </span>
+                  <ChevronDown className={`size-4 text-slate-600 transition-transform ${profileMenuOpen ? "rotate-180" : ""}`} />
+                </button>
+
+                {profileMenuOpen && (
+                  <div className="absolute right-0 top-full z-[70] w-[340px] pt-2">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                      <div className="border-b border-slate-100 bg-slate-50 px-4 py-3">
+                        <p className="text-xs font-medium text-brand">You are viewing your personal profile</p>
+                        <p className="mt-1 font-semibold text-slate-900">{user.name}</p>
+                        <p className="text-xs text-slate-500">{user.email}</p>
+                      </div>
+                      <ul role="menu" className="space-y-1 p-2">
+                        {ACCOUNT_MENU_ITEMS.map(({ label, description, href, icon: Icon }) => (
+                          <li key={label} role="none">
+                            {href ? (
+                              <Link
+                                href={href}
+                                role="menuitem"
+                                onClick={() => setProfileMenuOpen(false)}
+                                className="flex items-start gap-3 rounded-lg px-3 py-3 text-slate-800 transition hover:bg-slate-50 hover:text-brand"
+                              >
+                                <Icon className="mt-0.5 size-5 shrink-0 text-slate-400" aria-hidden="true" />
+                                <span>
+                                  <span className="block font-semibold">{label}</span>
+                                  <span className="block text-xs leading-5 text-slate-500">{description}</span>
+                                </span>
+                              </Link>
+                            ) : (
+                              <div
+                                role="menuitem"
+                                aria-disabled="true"
+                                title="Coming soon"
+                                className="flex cursor-not-allowed items-start gap-3 rounded-lg px-3 py-3 text-slate-500"
+                              >
+                                <Icon className="mt-0.5 size-5 shrink-0 text-slate-300" aria-hidden="true" />
+                                <span className="min-w-0 flex-1">
+                                  <span className="block font-semibold">{label}</span>
+                                  <span className="block text-xs leading-5 text-slate-400">{description}</span>
+                                </span>
+                                <span className="mt-1 shrink-0 text-[10px] font-medium uppercase tracking-wide text-slate-400">Coming soon</span>
+                              </div>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setLoginOpen(true)}
+                className={`${BUTTON_BASE} ${STYLE.solid} shadow-md shadow-black/10 hover:shadow-lg ${STYLE.ring}`}
+              >
+                Login
+              </button>
+            )}
           </div>
 
           {/* Mobile Toggle */}
@@ -463,16 +584,33 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
                   {cta.label}
                 </Link>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    setLoginOpen(true);
-                  }}
-                  className={`${BUTTON_BASE} ${STYLE.solid} w-full`}
-                >
-                  {user ? user.name : "Login / Register"}
-                </button>
+                {user ? (
+                  <Link
+                    href="/my-account"
+                    onClick={() => setOpen(false)}
+                    className={`${BUTTON_BASE} ${STYLE.solid} w-full`}
+                  >
+                    {user.avatarUrl ? (
+                      <Image src={user.avatarUrl} alt="" width={28} height={28} unoptimized className="size-7 rounded-full object-cover" />
+                    ) : (
+                      <span className="flex size-7 items-center justify-center rounded-full bg-white/20 text-xs font-bold">
+                        {getUserInitials(user.name)}
+                      </span>
+                    )}
+                    My Profile
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      setLoginOpen(true);
+                    }}
+                    className={`${BUTTON_BASE} ${STYLE.solid} w-full`}
+                  >
+                    Login / Register
+                  </button>
+                )}
               </div>
             </div>
           </div>
