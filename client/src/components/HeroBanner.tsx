@@ -222,12 +222,12 @@ export function HeroBanner({
   }
 
   return (
-    <section aria-label="Enquiry" className="relative -mt-20 flex min-h-[560px] items-center overflow-hidden bg-cover bg-center pb-12 pt-28 transition-[background-image] duration-700 sm:pb-16" style={{ backgroundImage: `linear-gradient(90deg,rgba(4,24,56,.3),rgba(4,24,56,.06)),url('${backgrounds[background]}')` }}>
+    <section aria-label="Enquiry" className="relative -mt-[136px] flex min-h-[624px] items-center overflow-hidden bg-cover bg-center pb-[104px] pt-28 transition-[background-image] duration-700 sm:-mt-[144px] sm:pb-32" style={{ backgroundImage: `linear-gradient(90deg,rgba(4,24,56,.3),rgba(4,24,56,.06)),url('${backgrounds[background]}')` }}>
       {/* the banner image carries no text */}
       {image !== "/images/home/hero.svg" && <Image src={image} alt="" fill priority sizes="100vw" className="object-cover object-center" />}
       <h1 className="sr-only">AirFare Travel Info</h1>
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
+      <div className="relative z-10 mx-auto w-full max-w-6xl translate-y-14 px-4 sm:translate-y-16 sm:px-6 lg:px-10">
         <div className="rounded-2xl bg-white shadow-2xl shadow-black/20">
           <SectionTabs
             variant="underline"

@@ -10,7 +10,7 @@ AirFare Travel is a travel booking and enquiry platform with a customer website,
 | Admin portal | `admin` | `http://localhost:3001` | Manage enquiries, booking requests, customers, travel catalog, CMS content, blogs, and media |
 | REST API | `server` | `http://localhost:5000/api/v1` | Authentication, application APIs, MongoDB persistence, and media management |
 
-Customer bookings are requests for travel assistance. Staff can accept a request, set its payable amount, and collect payment through configured PayPal, Cashfree, CCAvenue, or SabPaisa accounts. Payment does not confirm supplier inventory or issue a ticket.
+Customer bookings are requests for travel assistance. Staff can accept a request, set its payable amount, and collect payment through configured PayPal, Cashfree, CCAvenue, or SabPaisa accounts. Payment does not confirm supplier inventory or issue a ticket. Admins can also manage homepage promotional ads from the Website → Ads page, including publishing, scheduling rotation, and enabling or disabling individual offers.
 
 ## Requirements
 
@@ -36,10 +36,11 @@ Install dependencies separately in `server`, `client`, and `admin`; there is no 
    - Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`.
    - Add gateway merchant credentials from `server/.env.example` for any providers you will enable. Keep all gateway secrets, `CLOUDINARY_API_SECRET`, `JWT_SECRET`, and `ADMIN_SETUP_KEY` on the server only.
 
-3. Configure both frontend environment files:
+3. Configure both frontend environment files (`client/.env.local` and `admin/.env.local`):
 
-   - Set `NEXT_PUBLIC_API_BASE_URL` to the API base URL, normally `http://localhost:5000/api/v1`.
+   - Set the same `NEXT_PUBLIC_API_BASE_URL` in both files, normally `http://localhost:5000/api/v1`. All customer, admin, enquiry, and public-content requests use this base URL; enquiry requests automatically append `/enquiries`.
    - Set `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` to the same cloud name used by the API.
+   - No separate enquiry endpoint setting is needed.
    - The Cloudinary cloud name is public configuration; never put the API secret in a frontend env file.
 
 4. Install dependencies in each app:

@@ -56,6 +56,8 @@ const STYLE = {
 
 const BUTTON_BASE =
   "inline-flex items-center justify-center rounded-lg px-6 py-3 text-xs font-bold uppercase tracking-wide transition-all";
+const CTA_BUTTON_CLASS =
+  "group inline-flex min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-md active:translate-y-0 active:scale-[0.98]";
 
 const ACCOUNT_MENU_ITEMS = [
   {
@@ -357,9 +359,11 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
             {/* Contact */}
             <Link
               href={cta.href}
-              className={`${BUTTON_BASE} ${STYLE.text} hover:bg-slate-100 ${STYLE.ring}`}
+              aria-current={isActive(cta.href) ? "page" : undefined}
+              className={`${CTA_BUTTON_CLASS} ${STYLE.ring}`}
             >
-              {cta.label}
+              <PhoneCall className="size-4 transition-transform duration-200 group-hover:rotate-[-8deg]" aria-hidden="true" />
+              <span>{cta.label}</span>
             </Link>
 
             {user ? (
@@ -579,9 +583,11 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
 
                 <Link
                   href={cta.href}
-                  className={`${BUTTON_BASE} ${STYLE.text} w-full hover:bg-slate-100`}
+                  onClick={() => setOpen(false)}
+                  className={`${CTA_BUTTON_CLASS} ${STYLE.ring} w-full`}
                 >
-                  {cta.label}
+                  <PhoneCall className="size-4" aria-hidden="true" />
+                  <span>{cta.label}</span>
                 </Link>
 
                 {user ? (

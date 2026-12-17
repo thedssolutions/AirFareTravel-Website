@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 // import Header from "@/components/Header";
 import SiteHeader  from "@/components/SiteHeader";
+import SiteTopBar from "@/components/SiteTopBar";
 import Footer from "@/components/Footer";
 import FloatingContact from "@/components/FloatingContact";
 import { AuthProvider } from "@/components/AuthProvider";
@@ -65,6 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <AuthProvider>
           <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
           {/* <Header /> */}
+          <SiteTopBar />
           <SiteHeader settings={header} />
           <main id="main">
             {children}

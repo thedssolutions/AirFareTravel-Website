@@ -129,6 +129,29 @@ export interface HomepageDocument {
   updatedAt: string | null;
 }
 
+export type TravelAdCategory = "HOTELS" | "FLIGHTS" | "BUS" | "CRUISE";
+
+export interface TravelAd {
+  id: string;
+  category: TravelAdCategory;
+  eyebrow: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  buttonLabel: string;
+  linkUrl: string;
+  enabled: boolean;
+}
+
+export interface AdsSettings {
+  enabled: boolean;
+  autoRotate: boolean;
+  intervalSeconds: number;
+  items: TravelAd[];
+  status: PublishStatus;
+  updatedAt: string | null;
+}
+
 export interface HeaderSettings {
   logoUrl: string;
   logoAlt: string;

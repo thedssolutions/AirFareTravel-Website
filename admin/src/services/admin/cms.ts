@@ -1,6 +1,7 @@
 import { ApiError, apiRequest } from "@/lib/api-client";
 import type {
   ContentRevision,
+  AdsSettings,
   FooterSettings,
   HeaderSettings,
   HomepageSection,
@@ -57,6 +58,21 @@ export async function getHomepage(): Promise<{ sections: HomepageSection[]; stat
 
 export async function saveHomepage(sections: HomepageSection[], status: PublishStatus): Promise<void> {
   await saveContent("homepage", { sections: cloneSeed(sections) }, status);
+}
+
+/* Homepage ads */
+export async function getAds(): Promise<AdsSettings> {
+  try {
+    const item = await getContent<Omit<AdsSettings, "status" | "updatedAt">>("ads");
+    return { ...item.value, status: item.status, updatedAt: item.updatedAt };
+  } catch (error) {
+    if (!isNotFound(error)) throw error;
+    return { enabled: false, autoRotate: true, intervalSeconds: 5, items: [], status: "DRAFT", updatedAt: null };
+  }
+}
+
+export async function saveAds(settings: Omit<AdsSettings, "status" | "updatedAt">, status: PublishStatus): Promise<void> {
+  await saveContent("ads", settings, status);
 }
 
 /* Header */

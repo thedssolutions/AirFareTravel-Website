@@ -1,14 +1,12 @@
-// Central site configuration. Everything environment-specific lives here so no
-// component hardcodes endpoints or contact channels.
-//
-// NEXT_PUBLIC_ENQUIRY_ENDPOINT : Express API endpoint for quote/contact requests.
-//                                Local default is the Express API on port 5000.
-// NEXT_PUBLIC_WHATSAPP_NUMBER  : digits only incl. country code, e.g. 919888468761.
-//                                If empty, WhatsApp buttons are hidden (number not verified).
+// Central site configuration. Environment-specific endpoints and contact
+// channels are configured here.
+const apiBaseUrl = (
+  process.env.NEXT_PUBLIC_API_BASE_URL?.trim() || "http://localhost:5000/api/v1"
+).replace(/\/+$/, "");
+
 export const CONFIG = {
-  apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000/api/v1",
-  enquiryEndpoint: process.env.NEXT_PUBLIC_ENQUIRY_ENDPOINT ||
-    `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000/api/v1"}/enquiries`,
+  apiBaseUrl,
+  enquiryEndpoint: `${apiBaseUrl}/enquiries`,
   whatsappNumber: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, ""),
   requestTimeoutMs: 15000,
 };

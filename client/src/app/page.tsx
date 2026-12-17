@@ -18,7 +18,8 @@ import { TrendingRoutes } from "@/components/TrendingRoutes";
 import { TravelStories } from "@/components/TravelStories";
 import ServiceQuickLinks from "@/components/ServiceQuickLinks";
 import PublishedHomepage from "@/components/PublishedHomepage";
-import { getPublishedContent, listPublishedBlogs, toPublicBlogPost } from "@/lib/public-content";
+import HomepageContentLayout from "@/components/HomepageContentLayout";
+import { getPublishedContent, listPublishedBlogs, toPublicBlogPost, type PublishedAdsSettings } from "@/lib/public-content";
 
 type HomepageSection = {
   id: string;
@@ -37,9 +38,10 @@ type HomepageSection = {
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [publishedBlogs, homepage] = await Promise.all([
+  const [publishedBlogs, homepage, ads] = await Promise.all([
     listPublishedBlogs(),
     getPublishedContent<{ sections: HomepageSection[] }>("homepage"),
+    getPublishedContent<PublishedAdsSettings>("ads"),
   ]);
   const stories = publishedBlogs?.map(toPublicBlogPost);
   const storyTabs = stories?.length
@@ -56,34 +58,29 @@ export default async function Home() {
         })),
       }]
     : undefined;
-
   return (
     <>
       {/* <PaperPlaneAnimation /> */}
       {homepage?.sections?.length ? (
-        <PublishedHomepage sections={homepage.sections} />
+        <PublishedHomepage sections={homepage.sections} ads={ads} />
       ) : (
       <main>
       {/* <SiteHeader /> */}
       <HeroBanner />
-      <ServiceQuickLinks />
-      <PopularDestinations />
-      <ServiceTiles />
-      <TrendingRoutes />
-      <TravelStories tabs={storyTabs} />
-      {/* <ServiceTiles /> */}
-      <WhyChooseUs />
-      {/* <Hero /> */}
-
-      {/* <WhyChooseUs /> */}
-      
-      <PopularTours />
-      <HomeDestinations />
-      {/* <HowItWorks /> */}
-      <Intro />
-      <About />
-      <FAQSection faqs={HOME_FAQS} tint />
-      <CTASection />
+      <HomepageContentLayout ads={ads}>
+        <ServiceQuickLinks />
+        <PopularDestinations />
+        <ServiceTiles />
+        <TrendingRoutes />
+        <TravelStories tabs={storyTabs} />
+        <WhyChooseUs />
+        <PopularTours />
+        <HomeDestinations />
+        <Intro />
+        <About />
+        <FAQSection faqs={HOME_FAQS} tint />
+        <CTASection />
+      </HomepageContentLayout>
       </main>
       )}
    

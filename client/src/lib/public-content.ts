@@ -1,6 +1,5 @@
 import type { BlogPost } from "@/lib/content";
-
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000/api/v1").replace(/\/$/, "");
+import { CONFIG } from "@/lib/config";
 
 export type PublishedBlog = {
   id: string;
@@ -47,10 +46,26 @@ export type PublishedFooter = {
   socialLinks: PublishedLink[];
   columns: Array<{ id: string; title: string; enabled: boolean; links: PublishedLink[] }>;
 };
+export type PublishedAdsSettings = {
+  enabled: boolean;
+  autoRotate: boolean;
+  intervalSeconds: number;
+  items: Array<{
+    id: string;
+    category: "HOTELS" | "FLIGHTS" | "BUS" | "CRUISE";
+    eyebrow: string;
+    title: string;
+    description: string;
+    imageUrl: string;
+    buttonLabel: string;
+    linkUrl: string;
+    enabled: boolean;
+  }>;
+};
 
 async function get<T>(path: string): Promise<T | null> {
   try {
-    const response = await fetch(`${API_BASE_URL}${path}`, { cache: "no-store" });
+    const response = await fetch(`${CONFIG.apiBaseUrl}${path}`, { cache: "no-store" });
     if (response.status === 404) return null;
     if (!response.ok) throw new Error(`Public content API returned ${response.status} for ${path}.`);
     const body = await response.json() as { ok: boolean; data: T };

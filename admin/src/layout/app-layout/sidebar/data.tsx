@@ -54,6 +54,7 @@ export const navItems: NavItem[] = [
     subItems: [
       { key: "blogManagement", path: "/blogs" },
       { key: "homepageCms", path: "/homepage" },
+      { key: "adsManagement", path: "/ads" },
       { key: "headerCms", path: "/header" },
       { key: "footerCms", path: "/footer" },
       { key: "websitePages", path: "/pages" },
