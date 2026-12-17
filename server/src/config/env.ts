@@ -28,7 +28,7 @@ const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   CLOUDINARY_API_KEY: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
   CLOUDINARY_API_SECRET: z.preprocess((value) => value === "" ? undefined : value, z.string().min(1).optional()),
-  PAYMENT_RETURN_URL: z.string().url().default("https://air-fare-travel-website.vercel.app/my-account/payments"),
+  PAYMENT_RETURN_URL: z.string().url().default("https://airfaretravelinfo.com/my-account/payments"),
   PAYPAL_CLIENT_ID: z.preprocess((value) => value === "" ? undefined : value, z.string().trim().min(1).optional()),
   PAYPAL_CLIENT_SECRET: z.preprocess((value) => value === "" ? undefined : value, z.string().trim().min(1).optional()),
   PAYPAL_ENVIRONMENT: z.enum(["sandbox", "production"]).default("sandbox"),

@@ -152,7 +152,21 @@ function returnUrl(attemptId: string, gateway: PaymentGateway, cancelled = false
   return url.toString();
 }
 
-async function providerFetch(url: string, init: RequestInit): Promise<Record<string, unknown>> {
+type PaymentProviderName = "PayPal" | "Cashfree";
+
+function providerRecord(value: unknown): Record<string, unknown> | undefined {
+  return typeof value === "object" && value !== null ? value as Record<string, unknown> : undefined;
+}
+
+function providerErrorText(value: unknown): string | undefined {
+  return typeof value === "string" ? value.slice(0, 200) : undefined;
+}
+
+async function providerFetch(
+  url: string,
+  init: RequestInit,
+  provider: PaymentProviderName,
+): Promise<Record<string, unknown>> {
   let response: Response;
   try {
     response = await fetch(url, {
@@ -164,6 +178,27 @@ async function providerFetch(url: string, init: RequestInit): Promise<Record<str
   }
   const body: unknown = await response.json().catch(() => undefined);
   if (!response.ok || !body || typeof body !== "object") {
+    const providerBody = providerRecord(body);
+    const issues = Array.isArray(providerBody?.details)
+      ? providerBody.details.flatMap((detail) => {
+        const detailRecord = providerRecord(detail);
+        const issue = providerErrorText(detailRecord?.issue);
+        const field = providerErrorText(detailRecord?.field);
+        return issue ? [{ issue, ...(field ? { field } : {}) }] : [];
+      }).slice(0, 5)
+      : [];
+    console.error("Payment provider API request failed.", {
+      provider,
+      status: response.status,
+      name: providerErrorText(providerBody?.name),
+      code: providerErrorText(providerBody?.error),
+      message: providerErrorText(providerBody?.message),
+      debugId: providerErrorText(providerBody?.debug_id),
+      issues,
+    });
+    if (provider === "PayPal" && issues.some(({ issue }) => issue === "CURRENCY_NOT_SUPPORTED")) {
+      throw new AppError(400, "UNSUPPORTED_PAYMENT_CURRENCY", "PayPal does not support this currency. Choose another currency or payment method.");
+    }
     throw new AppError(502, "PAYMENT_PROVIDER_ERROR", "The payment provider could not process this request. Please try again.");
   }
   return body as Record<string, unknown>;
@@ -228,7 +263,7 @@ async function beginPaypal(attempt: Attempt): Promise<ProviderStart> {
         cancel_url: returnUrl(attempt.id, "paypal", true, !attempt.userId),
       },
     }),
-  });
+  }, "PayPal");
   const orderId = typeof body.id === "string" ? body.id : undefined;
   const links = Array.isArray(body.links) ? body.links as Array<{ rel?: string; href?: string }> : [];
   const approvalUrl = links.find((link) => link.rel === "approve")?.href;
@@ -245,7 +280,7 @@ async function verifyPaypal(attempt: Attempt, orderId: string): Promise<"pending
   const order = await providerFetch(orderUrl, {
     method: "GET",
     headers: { Authorization: `Bearer ${token}` },
-  });
+  }, "PayPal");
   const orderUnits = Array.isArray(order.purchase_units) ? order.purchase_units as Array<Record<string, unknown>> : [];
   const orderUnit = orderUnits[0];
   const orderAmount = orderUnit?.amount as { currency_code?: string; value?: string } | undefined;
@@ -271,7 +306,7 @@ async function verifyPaypal(attempt: Attempt, orderId: string): Promise<"pending
       "PayPal-Request-Id": `${attempt.id}-capture`,
     },
     body: "{}",
-  });
+  }, "PayPal");
   const units = Array.isArray(body.purchase_units) ? body.purchase_units as Array<Record<string, unknown>> : [];
   const unit = units[0];
   const payments = unit?.payments as { captures?: Array<Record<string, unknown>> } | undefined;
@@ -316,7 +351,7 @@ async function beginCashfree(attempt: Attempt, owner: PaymentOwner): Promise<Pro
       },
       order_meta: { return_url: returnUrl(attempt.id, "cashfree", false, !attempt.userId) },
     }),
-  });
+  }, "Cashfree");
   if (typeof body.payment_session_id !== "string") throw new AppError(502, "PAYMENT_PROVIDER_ERROR", "Cashfree did not create a checkout session.");
   return {
     kind: "cashfree",
@@ -330,7 +365,7 @@ async function verifyCashfree(attempt: Attempt): Promise<"pending" | "paid" | "f
   const body = await providerFetch(`${cashfreeBaseUrl()}/orders/${encodeURIComponent(attempt.id)}`, {
     method: "GET",
     headers: cashfreeHeaders(),
-  });
+  }, "Cashfree");
   if (
     typeof body.order_amount !== "number" ||
     body.order_currency !== attempt.currency ||
