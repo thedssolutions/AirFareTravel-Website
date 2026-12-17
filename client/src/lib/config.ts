@@ -1,8 +1,12 @@
 // Central site configuration. Environment-specific endpoints and contact
 // channels are configured here.
-const apiBaseUrl = (
-  process.env.NEXT_PUBLIC_API_BASE_URL?.trim() || "https://airfaretravel-website-1.onrender.com/api/v1"
-).replace(/\/+$/, "");
+const configuredApiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+
+if (!configuredApiBaseUrl) {
+  throw new Error("NEXT_PUBLIC_API_BASE_URL must be set in the client environment.");
+}
+
+const apiBaseUrl = configuredApiBaseUrl.replace(/\/+$/, "");
 
 export const CONFIG = {
   apiBaseUrl,

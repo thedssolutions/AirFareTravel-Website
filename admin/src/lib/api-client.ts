@@ -1,6 +1,10 @@
-const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL?.trim() || "https://airfaretravel-website-1.onrender.com/api/v1"
-).replace(/\/+$/, "");
+const configuredApiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+
+if (!configuredApiBaseUrl) {
+  throw new Error("NEXT_PUBLIC_API_BASE_URL must be set in the admin environment.");
+}
+
+const API_BASE_URL = configuredApiBaseUrl.replace(/\/+$/, "");
 
 type ApiErrorBody = {
   error?: {
