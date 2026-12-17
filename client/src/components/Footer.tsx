@@ -242,7 +242,10 @@ export default function Footer({ settings }: { settings?: PublishedFooter | null
 
       <div className="mx-auto mt-8 hidden max-w-7xl flex-col items-center justify-between gap-6 border-t border-slate-800 px-4 py-8 lg:flex lg:flex-row lg:px-8 xl:px-10">
         <Image src={SITE.footerLogo} alt="Airfare Travel" width={200} height={47} className="h-auto w-48 rounded bg-white p-2" />
-        <Image src="/iata.webp" alt="IATA" width={120} height={72} className="h-14 w-20 rounded-md border border-slate-200 bg-white p-2 object-contain" />
+        <figure className="flex flex-col items-center gap-2">
+          <Image src="/iata.webp" alt="IATA" width={120} height={72} className="h-14 w-20 rounded-md border border-slate-200 bg-white p-2 object-contain" />
+          <figcaption className="whitespace-nowrap text-sm font-semibold tracking-wide text-white">IATA Code - 14042092</figcaption>
+        </figure>
         <div className="flex flex-wrap justify-center gap-4 text-sm">
           {FOOTER.social.map((s) => (
             <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`Follow Airfare Travel on ${s.label}`} title={s.label} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 transition hover:bg-white/10 hover:text-white">
@@ -259,8 +262,11 @@ export default function Footer({ settings }: { settings?: PublishedFooter | null
 
       <div className="mx-auto max-w-7xl px-4 pb-5 pt-8 lg:hidden">
         <div className="flex items-center justify-between gap-4">
-          <Image src={SITE.footerLogo} alt="Airfare Travel" width={200} height={47} className="h-auto w-40 rounded bg-white p-2" />
-          <Image src="/iata.webp" alt="IATA" width={96} height={60} className="h-12 w-16 rounded-md border border-slate-200 bg-white p-2 object-contain" />
+          <Image src={SITE.footerLogo} alt="Airfare Travel" width={200} height={47} className="h-auto w-36 rounded bg-white p-2" />
+          <figure className="flex flex-col items-center gap-1.5">
+            <Image src="/iata.webp" alt="IATA" width={96} height={60} className="h-12 w-16 rounded-md border border-slate-200 bg-white p-2 object-contain" />
+            <figcaption className="whitespace-nowrap text-xs font-semibold tracking-wide text-white">IATA Code - 14042092</figcaption>
+          </figure>
         </div>
         <p className="mt-4 text-sm leading-relaxed text-slate-400">
           Flights, hotels, visas and holiday support for your next journey. Our team is here to help you plan with confidence.

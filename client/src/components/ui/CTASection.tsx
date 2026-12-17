@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { SITE } from "@/lib/data";
-
 export default function CTASection({
   title = "Need help planning your trip?",
   text = "Talk to our travel experts for flights, hotels, visas, holidays and more.",
@@ -20,7 +18,7 @@ export default function CTASection({
             <Link href={service ? `/form-page?service=${encodeURIComponent(service)}` : "/contactus"} className="btn-accent">
               Send an Enquiry
             </Link>
-            <a href={SITE.phoneIntlHref} className="btn-outline-light">Call {SITE.phoneIntl}</a>
+            <a href="tel:+918872150361" className="btn-outline-light">Call 8872150361</a>
           </div>
         </div>
       </div>

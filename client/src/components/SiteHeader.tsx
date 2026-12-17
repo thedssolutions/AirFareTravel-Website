@@ -96,12 +96,17 @@ const CURRENCY_FLAG_COUNTRIES: Record<string, string> = {
 const supportedCurrencyCodes = typeof Intl.supportedValuesOf === "function"
   ? Intl.supportedValuesOf("currency")
   : CURRENCIES.map((item) => item.code);
+const currencyNames = new Intl.DisplayNames(["en"], { type: "currency" });
 const CURRENCY_OPTIONS = Array.from(new Set([...CURRENCIES.map((item) => item.code), ...supportedCurrencyCodes]))
   .sort()
   .map((code) => {
-    const region = CURRENCY_FLAG_COUNTRIES[code] ?? (COUNTRY_CODES.includes(code.slice(0, 2)) ? code.slice(0, 2) : undefined);
+    const associatedCountry = COUNTRY_OPTIONS.find((country) => country.currencyCode === code)?.code;
+    const region = CURRENCY_FLAG_COUNTRIES[code]
+      ?? associatedCountry
+      ?? (COUNTRY_CODES.includes(code.slice(0, 2)) ? code.slice(0, 2) : undefined);
     return {
       code,
+      name: currencyNames.of(code) ?? code,
       flag: currencyFlags[code] ?? (region ? flagImageUrl(region) : undefined),
       flagEmoji: region ? countryFlag(region) : "🌐",
       flagRegion: region,
@@ -201,21 +206,14 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
   const [moreOpen, setMoreOpen] = useState(false);
   const [currencyOpen, setCurrencyOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [mobileCountryOpen, setMobileCountryOpen] = useState(false);
   const [mobileCurrencyOpen, setMobileCurrencyOpen] = useState(false);
-  const [countrySearch, setCountrySearch] = useState("");
   const [currencySearch, setCurrencySearch] = useState("");
-  const [currency, setCurrency] = useState<{ code: string; flag?: string; flagEmoji?: string; flagRegion?: string }>({
-    ...CURRENCIES[0],
-    flagEmoji: CURRENCY_OPTIONS.find((item) => item.code === CURRENCIES[0].code)?.flagEmoji,
-    flagRegion: CURRENCY_OPTIONS.find((item) => item.code === CURRENCIES[0].code)?.flagRegion,
-  });
-  const [countryCode, setCountryCode] = useState("IN");
+  const [currency, setCurrency] = useState(CURRENCY_OPTIONS.find((item) => item.code === "INR") ?? CURRENCY_OPTIONS[0]);
   const [loginOpen, setLoginOpen] = useState(false);
   const { user, isLoading, error: authError } = useAuth();
-  const selectedCountry = COUNTRY_OPTIONS.find((country) => country.code === countryCode) ?? COUNTRY_OPTIONS[0];
-  const filteredCountries = COUNTRY_OPTIONS.filter((country) => country.name.toLowerCase().includes(countrySearch.trim().toLowerCase()));
-  const filteredCurrencies = CURRENCY_OPTIONS.filter((item) => item.code.toLowerCase().includes(currencySearch.trim().toLowerCase()));
+  const filteredCurrencies = CURRENCY_OPTIONS.filter((item) =>
+    `${item.code} ${item.name}`.toLowerCase().includes(currencySearch.trim().toLowerCase()),
+  );
   const waLink = whatsappLink()
     ?? `https://wa.me/${SITE.phoneDomestic.replace(/\D/g, "")}?text=${encodeURIComponent("Hello Airfare Travel, I would like help with a travel enquiry.")}`;
   const hasShownGuestLogin = useRef(false);
@@ -240,7 +238,6 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
     setMoreOpen(false);
     setCurrencyOpen(false);
     setProfileMenuOpen(false);
-    setMobileCountryOpen(false);
     setMobileCurrencyOpen(false);
   }, [pathname]);
 
@@ -294,7 +291,6 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
         setMoreOpen(false);
         setCurrencyOpen(false);
         setProfileMenuOpen(false);
-        setMobileCountryOpen(false);
         setMobileCurrencyOpen(false);
       }
     };
@@ -354,7 +350,6 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
 
   const closeMobileMenu = () => {
     setOpen(false);
-    setMobileCountryOpen(false);
     setMobileCurrencyOpen(false);
   };
 
@@ -478,53 +473,56 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
             <div className="relative" ref={currencyRef}>
               <button
                 type="button"
-                onClick={() => setCurrencyOpen((v) => !v)}
+                onClick={() => {
+                  setCurrencySearch("");
+                  setCurrencyOpen((value) => !value);
+                }}
                 aria-expanded={currencyOpen}
                 aria-haspopup="listbox"
                 aria-label={`Currency: ${currency.code}`}
                 className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-ink transition hover:bg-slate-50"
               >
-                {currency.flag ? (
-                  <img
-                    src={currency.flag}
-                    alt=""
-                    className="h-4 w-6 rounded-sm object-cover"
-                  />
-                ) : <span aria-hidden="true">{currency.flagEmoji}</span>}
+                <Flag code={currency.flagRegion} emoji={currency.flagEmoji ?? "🌐"} className="h-4 w-6" />
                 {currency.code}
                 <ChevronDown className="h-4 w-4" />
               </button>
 
               {currencyOpen && (
-                <ul
-                  role="listbox"
-                  className="absolute right-0 top-full z-50 mt-2 w-32 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg"
-                >
-                  {CURRENCIES.map((c) => (
-                    <li
-                      key={c.code}
-                      role="option"
-                      aria-selected={c.code === currency.code}
-                    >
+                <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                  <label className="relative block border-b border-slate-200">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                    <input
+                      type="search"
+                      value={currencySearch}
+                      onChange={(event) => setCurrencySearch(event.target.value)}
+                      placeholder="Search currencies"
+                      aria-label="Search currencies"
+                      className="h-11 w-full bg-transparent pl-9 pr-3 text-sm outline-none placeholder:text-slate-400"
+                    />
+                  </label>
+                  <div className="max-h-80 overflow-y-auto p-1" role="listbox" aria-label="Currencies">
+                    {filteredCurrencies.length ? filteredCurrencies.map((item) => (
                       <button
                         type="button"
+                        key={item.code}
+                        role="option"
+                        aria-selected={item.code === currency.code}
                         onClick={() => {
-                          const option = CURRENCY_OPTIONS.find((item) => item.code === c.code);
-                          setCurrency({ ...c, flagEmoji: option?.flagEmoji, flagRegion: option?.flagRegion });
+                          setCurrency(item);
                           setCurrencyOpen(false);
+                          setCurrencySearch("");
                         }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-sm text-ink hover:bg-slate-50"
+                        className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm ${item.code === currency.code ? "bg-blue-50 font-semibold text-brand" : "text-slate-700 hover:bg-slate-50"}`}
                       >
-                        <img
-                          src={c.flag}
-                          alt=""
-                          className="h-4 w-6 rounded-sm object-cover"
-                        />
-                        {c.code}
+                        <Flag code={item.flagRegion} emoji={item.flagEmoji} className="size-6" />
+                        <span className="shrink-0">{item.code}</span>
+                        <span className="min-w-0 truncate text-xs text-slate-500">{item.name}</span>
                       </button>
-                    </li>
-                  ))}
-                </ul>
+                    )) : (
+                      <p className="px-3 py-4 text-center text-sm text-slate-500">No currencies found</p>
+                    )}
+                  </div>
+                </div>
               )}
             </div>
 
@@ -774,71 +772,12 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
               <div>
                 <button
                   type="button"
-                  aria-expanded={mobileCountryOpen}
-                  onClick={() => {
-                    setMobileCountryOpen((value) => {
-                      if (!value) setCountrySearch("");
-                      return !value;
-                    });
-                    setMobileCurrencyOpen(false);
-                  }}
-                  className="flex w-full items-center gap-4 rounded-2xl border border-slate-200 p-4 text-left transition hover:border-blue-200 hover:bg-blue-50"
-                >
-                  <Flag code={selectedCountry.code} emoji={selectedCountry.flagEmoji} className="size-7" />
-                  <span className="min-w-0 flex-1">
-                    <span className="font-semibold text-slate-900">Country</span>
-                    <span className="ml-2 text-slate-600">{selectedCountry.name}</span>
-                  </span>
-                  <ChevronRight className={`size-5 shrink-0 text-brand transition-transform ${mobileCountryOpen ? "rotate-90" : ""}`} aria-hidden="true" />
-                </button>
-                {mobileCountryOpen && (
-                  <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white">
-                    <label className="relative block border-b border-slate-200">
-                      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-                      <input
-                        type="search"
-                        value={countrySearch}
-                        onChange={(event) => setCountrySearch(event.target.value)}
-                        placeholder="Search countries"
-                        aria-label="Search countries"
-                        className="h-11 w-full bg-transparent pl-9 pr-3 text-sm outline-none placeholder:text-slate-400"
-                      />
-                    </label>
-                    <div className="max-h-56 overflow-y-auto p-1">
-                      {filteredCountries.length ? filteredCountries.map((country) => (
-                        <button
-                          key={country.code}
-                          type="button"
-                          onClick={() => {
-                            setCountryCode(country.code);
-                            const nextCurrency = CURRENCY_OPTIONS.find((item) => item.code === country.currencyCode);
-                            if (nextCurrency) setCurrency(nextCurrency);
-                            setMobileCountryOpen(false);
-                          }}
-                          className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm ${selectedCountry.code === country.code ? "bg-blue-50 font-semibold text-brand" : "text-slate-700 hover:bg-slate-50"}`}
-                        >
-                          <Flag code={country.code} emoji={country.flagEmoji} className="size-6" />
-                          <span className="flex-1 truncate">{country.name}</span>
-                          {selectedCountry.code === country.code && <span className="text-xs">Selected</span>}
-                        </button>
-                      )) : (
-                        <p className="px-3 py-4 text-center text-sm text-slate-500">No countries found</p>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <button
-                  type="button"
                   aria-expanded={mobileCurrencyOpen}
                   onClick={() => {
                     setMobileCurrencyOpen((value) => {
                       if (!value) setCurrencySearch("");
                       return !value;
                     });
-                    setMobileCountryOpen(false);
                   }}
                   className="flex w-full items-center gap-4 rounded-2xl border border-slate-200 p-4 text-left transition hover:border-blue-200 hover:bg-blue-50"
                 >
@@ -869,14 +808,12 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
                           type="button"
                           onClick={() => {
                             setCurrency(item);
-                            const matchingCountry = COUNTRY_OPTIONS.find((country) => country.currencyCode === item.code);
-                            if (matchingCountry) setCountryCode(matchingCountry.code);
                             setMobileCurrencyOpen(false);
                           }}
                           className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm ${currency.code === item.code ? "bg-blue-50 font-semibold text-brand" : "text-slate-700 hover:bg-slate-50"}`}
                         >
                           <Flag code={item.flagRegion} emoji={item.flagEmoji} className="size-6" />
-                          {item.code}
+                          <span className="min-w-0 truncate">{item.code} — {item.name}</span>
                         </button>
                       )) : (
                         <p className="px-3 py-4 text-center text-sm text-slate-500">No currencies found</p>
