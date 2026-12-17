@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Apple, SquarePen, UserRound, X } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError } from "@/lib/api-client";
+import { SITE } from "@/lib/data";
 import AuthForm, { type AuthMode } from "./forms/AuthForm";
 
 function GoogleMark() {
@@ -74,7 +75,7 @@ export default function LoginModal({ open, onClose }: { open: boolean; onClose: 
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-[2px] sm:p-5 md:items-center md:overflow-hidden"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-[2px] sm:p-5 md:overflow-hidden"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -94,7 +95,7 @@ export default function LoginModal({ open, onClose }: { open: boolean; onClose: 
         </button>
 
         <div className="relative grid w-full grid-cols-1 overflow-hidden rounded-[24px] bg-white shadow-2xl md:h-[min(92vh,760px)] md:grid-cols-[0.92fr_1.08fr]">
-          <div className="relative h-48 min-h-0 overflow-hidden bg-sky-100 md:h-auto">
+          <div className="relative hidden h-48 min-h-0 overflow-hidden bg-sky-100 md:block md:h-auto">
             <Image
               src="/AirFareTravel%20Dream%20Journey%20Banner.png"
               alt="AirFareTravel — Dream. Book. Travel."
@@ -106,6 +107,9 @@ export default function LoginModal({ open, onClose }: { open: boolean; onClose: 
           </div>
 
           <div className="relative min-h-0 overflow-visible px-5 py-5 sm:px-7 sm:py-6 md:overflow-hidden md:px-8 md:py-3 md:pt-8">
+            <div className="mb-3 flex justify-center md:hidden">
+              <Image src={SITE.footerLogo} alt={SITE.name} width={200} height={47} unoptimized className="h-8 w-auto" />
+            </div>
             {user ? (
             <div className="mx-auto flex min-h-[430px] max-w-md flex-col justify-center">
               <h2 className="text-2xl font-bold text-slate-900">Welcome, {user.name}</h2>
