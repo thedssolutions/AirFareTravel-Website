@@ -26,6 +26,7 @@ export function PopularDestinations({ tabs = destinationTabs }: { tabs?: Destina
           onChange={onChange}
           idBase={base}
           label="Destination regions"
+          wrapOnMobile
         />
       }
     >

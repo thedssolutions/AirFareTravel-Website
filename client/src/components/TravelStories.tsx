@@ -19,7 +19,7 @@ export function TravelStories({ tabs = storyTabs }: { tabs?: StoryTab[] }) {
       title="Travel Stories"
       subtitle="Helpful ideas for planning flights, holidays and travel documents, from the Airfare Travel team."
       tabs={
-        <SectionTabs tabs={tabs} value={active.id} onChange={onChange} idBase={base} label="Story categories" />
+        <SectionTabs tabs={tabs} value={active.id} onChange={onChange} idBase={base} label="Story categories" wrapOnMobile />
       }
     >
       <TabPanel key={active.id} idBase={base} tabId={active.id} animate={interacted}>
@@ -59,7 +59,7 @@ export function TravelStories({ tabs = storyTabs }: { tabs?: StoryTab[] }) {
         </ul>
         <div className="mt-8 text-center">
           <Link
-            href="/blog"
+            href="/blogs"
             className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-6 py-3 text-xs font-bold uppercase tracking-wide text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             View all stories

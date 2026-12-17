@@ -53,6 +53,7 @@ type SectionTabsProps = {
   label: string;
   variant?: keyof typeof VARIANTS;
   className?: string;
+  wrapOnMobile?: boolean;
 };
 
 export function SectionTabs({
@@ -63,9 +64,16 @@ export function SectionTabs({
   label,
   variant = "pill",
   className = "",
+  wrapOnMobile = false,
 }: SectionTabsProps) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const v = VARIANTS[variant];
+  const listClassName = wrapOnMobile
+    ? `flex max-w-full flex-wrap gap-2 overflow-visible p-1 ${NO_SCROLLBAR} sm:flex-nowrap sm:overflow-x-auto`
+    : v.list;
+  const tabClassName = wrapOnMobile
+    ? `inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3 py-2 text-xs font-semibold transition-colors ${FOCUS} sm:px-5 sm:text-sm`
+    : v.tab;
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = tabs.findIndex((t) => t.id === value);
@@ -81,7 +89,7 @@ export function SectionTabs({
   };
 
   return (
-    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className={`${v.list} ${className}`}>
+    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className={`${listClassName} ${className}`}>
       {tabs.map((t, i) => {
         const selected = t.id === value;
         const Icon = t.icon;
@@ -98,7 +106,7 @@ export function SectionTabs({
             aria-controls={tabPanelId(idBase, t.id)}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.id)}
-            className={`${v.tab} ${selected ? v.on : v.off}`}
+            className={`${tabClassName} ${selected ? v.on : v.off}`}
           >
             {Icon && <Icon className="h-4 w-4" aria-hidden="true" />}
             {t.label}

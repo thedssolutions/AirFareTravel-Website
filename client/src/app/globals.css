@@ -75,6 +75,69 @@ h1, h2, h3, h4 {
   .reveal {
     animation: fade-up 0.5s ease both;
   }
+  .section-shell-container {
+    container: section-shell / inline-size;
+  }
+  .section-shell-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .section-shell-tabs {
+    width: 100%;
+    min-width: 0;
+  }
+  .section-shell-tabs [role="tablist"] {
+    width: 100%;
+  }
+  @container section-shell (min-width: 60rem) {
+    .section-shell-header {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .section-shell-copy {
+      flex: 1 1 0%;
+    }
+    .section-shell-tabs {
+      width: auto;
+      max-width: 50%;
+      flex: 0 1 auto;
+    }
+    .section-shell-tabs [role="tablist"] {
+      width: auto;
+    }
+  }
+}
+
+@layer utilities {
+  .service-quick-links {
+    container: service-links / inline-size;
+  }
+  @media (min-width: 64rem) {
+    @container service-links (max-width: 68rem) {
+      .service-quick-links-list {
+        column-gap: 0.125rem;
+      }
+      .service-quick-links-list > li {
+        flex: 1 1 0%;
+        min-width: 0;
+      }
+      .service-quick-links-link {
+        display: flex;
+        justify-content: center;
+        min-width: 0;
+        gap: 0.375rem;
+        padding-inline: 0.125rem;
+        font-size: 0.75rem;
+        white-space: nowrap;
+      }
+      .service-quick-links-link svg {
+        width: 1.125rem;
+        height: 1.125rem;
+      }
+    }
+  }
 }
 
 @media (max-width: 639px) {

@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CreditCard, Heart, KeyRound, Luggage, LogOut, Mail, Monitor, Phone, UserRound, UsersRound } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import LoginModal from "@/components/LoginModal";
 import { getUserInitials } from "@/lib/user-profile";
 
 const navigation = [
@@ -40,7 +41,12 @@ export default function AccountPortalShell({
   const pathname = usePathname();
   const router = useRouter();
   const [logoutError, setLogoutError] = useState("");
+  const [loginOpen, setLoginOpen] = useState(false);
   const isProfileSidebar = activeProfileSection !== undefined && onProfileSectionChange !== undefined;
+
+  useEffect(() => {
+    if (!isLoading && !user && !authError) setLoginOpen(true);
+  }, [authError, isLoading, user]);
 
   async function handleLogout() {
     try {
@@ -57,22 +63,29 @@ export default function AccountPortalShell({
 
   if (!user) {
     return (
-      <section className="container-x py-12 sm:py-16">
-        <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
-          {authError ? (
-            <>
-              <h1 className="text-2xl font-bold text-slate-900">We couldn&apos;t verify your account</h1>
-              <p className="mt-2 text-sm text-slate-600">Your sign-in may still be active. Check your connection and try again.</p>
-              <button type="button" onClick={() => window.location.reload()} className="btn-outline mt-5">Try again</button>
-            </>
-          ) : (
-            <>
-              <h1 className="text-2xl font-bold text-slate-900">Your account is ready when you are</h1>
-              <p className="mt-2 text-sm text-slate-600">Sign in to view your profile, saved travel options and booking requests. Use the Login button above to continue.</p>
-            </>
-          )}
-        </div>
-      </section>
+      <>
+        <section className="container-x flex min-h-[55vh] items-center justify-center py-12 sm:py-16">
+          <div className="mx-auto w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
+            {authError ? (
+              <>
+                <h1 className="text-2xl font-bold text-slate-900">We couldn&apos;t verify your account</h1>
+                <p className="mt-2 text-sm text-slate-600">Your sign-in may still be active. Check your connection and try again.</p>
+                <button type="button" onClick={() => window.location.reload()} className="btn-outline mt-5">Try again</button>
+              </>
+            ) : (
+              <>
+                <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-blue-50 text-brand">
+                  <UserRound className="size-7" aria-hidden="true" />
+                </div>
+                <h1 className="mt-4 text-2xl font-bold text-slate-900">Login to continue</h1>
+                <p className="mt-2 text-sm text-slate-600">Sign in or create an account to view your profile, trips and saved travel options.</p>
+                <button type="button" onClick={() => setLoginOpen(true)} className="btn-primary mt-5">Login / Sign-up</button>
+              </>
+            )}
+          </div>
+        </section>
+        <LoginModal open={loginOpen && !authError} onClose={() => setLoginOpen(false)} />
+      </>
     );
   }
 

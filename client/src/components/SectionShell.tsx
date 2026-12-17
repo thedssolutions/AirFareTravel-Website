@@ -14,15 +14,15 @@ type SectionShellProps = {
 export function SectionShell({ id, title, subtitle, tabs, muted = false, children }: SectionShellProps) {
   return (
     <section aria-labelledby={id} className={`py-12 sm:py-16 ${muted ? "bg-slate-50" : "bg-white"}`}>
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
-        <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
+      <div className="section-shell-container mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
+        <div className="section-shell-header mb-8">
+          <div className="section-shell-copy min-w-0">
             <h2 id={id} className="text-2xl font-bold text-ink sm:text-3xl">
               {title}
             </h2>
             {subtitle && <p className="mt-2 max-w-xl text-slate-600">{subtitle}</p>}
           </div>
-          {tabs}
+          {tabs && <div className="section-shell-tabs min-w-0">{tabs}</div>}
         </div>
         {children}
       </div>
