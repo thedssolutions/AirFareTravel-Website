@@ -6,7 +6,7 @@ dotenv.config();
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().min(1).max(65535).default(5000),
-  PUBLIC_API_URL: z.string().url().default("http://localhost:5000"),
+  PUBLIC_API_URL: z.string().url().default("https://airfaretravel-website-1.onrender.com"),
   MONGODB_URI: z.string().min(1).default("mongodb://127.0.0.1:27017/airfare_travel"),
   CORS_ORIGINS: z.string().default("http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001"),
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
