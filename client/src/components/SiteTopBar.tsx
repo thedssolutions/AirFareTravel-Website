@@ -238,7 +238,7 @@ export default function SiteTopBar() {
                   </label>
                   <label className="block">
                     <span className="mb-1 block text-sm font-semibold text-slate-700">Mobile number</span>
-                    <input name="phone" type="tel" required minLength={10} maxLength={24} pattern="[+0-9\\s()\\-]{10,24}" autoComplete="tel" className="h-11 w-full rounded-lg border border-slate-300 px-3 text-base text-slate-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20" />
+                    <input name="phone" type="tel" required minLength={10} maxLength={24} pattern="(?:\+|[0-9]|\s|\(|\)|-){10,24}" autoComplete="tel" className="h-11 w-full rounded-lg border border-slate-300 px-3 text-base text-slate-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20" />
                   </label>
                   <label className="block sm:col-span-2">
                     <span className="mb-1 block text-sm font-semibold text-slate-700">Email</span>

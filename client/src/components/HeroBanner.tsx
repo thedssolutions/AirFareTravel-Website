@@ -512,7 +512,7 @@ export function HeroBanner({
                   required
                   autoComplete="tel"
                   placeholder="Mobile number"
-                  pattern="[0-9+\(\)\-\s]{7,18}"
+                  pattern="(?:\+|[0-9]|\s|\(|\)|-){7,18}"
                   title="Enter a valid phone number"
                   className={CONTROL}
                 />

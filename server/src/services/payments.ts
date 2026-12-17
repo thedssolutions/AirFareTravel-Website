@@ -189,6 +189,15 @@ async function paypalAccessToken(): Promise<string> {
   }
   const body: unknown = await response.json().catch(() => undefined);
   if (!response.ok || !body || typeof body !== "object" || typeof (body as { access_token?: unknown }).access_token !== "string") {
+    const paypalError = body && typeof body === "object"
+      ? body as { error?: unknown; debug_id?: unknown }
+      : {};
+    console.error("PayPal OAuth authorization failed.", {
+      status: response.status,
+      environment: env.PAYPAL_ENVIRONMENT,
+      error: typeof paypalError.error === "string" ? paypalError.error.slice(0, 100) : "unknown",
+      debugId: typeof paypalError.debug_id === "string" ? paypalError.debug_id.slice(0, 100) : undefined,
+    });
     throw new AppError(502, "PAYMENT_PROVIDER_ERROR", "PayPal could not authorize this payment.");
   }
   return (body as { access_token: string }).access_token;
