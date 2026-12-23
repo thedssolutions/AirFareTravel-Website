@@ -27,6 +27,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
       credentials: "include",
       signal: controller.signal,
       headers: {
+        "X-Client-Type": "customer",
         ...(init.body ? { "Content-Type": "application/json" } : {}),
         ...init.headers,
       },

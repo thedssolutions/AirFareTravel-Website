@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { isSafePublicUrl } from "@/lib/public-url";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 
 type BlogBlock = Record<string, unknown> & { id?: string; type?: string };
 
@@ -27,7 +28,7 @@ export default function PublishedBlogBlocks({ blocks }: { blocks: BlogBlock[] })
           return src ? (
             <figure key={key} className="space-y-2">
               <div className="relative mx-auto h-64 w-full max-w-3xl overflow-hidden rounded-xl bg-slate-100">
-                <Image src={src} alt={text(block, "alt")} fill unoptimized className="object-cover" />
+                <Image src={cloudinaryPublicImageUrl(src)} alt={text(block, "alt")} fill unoptimized className="object-cover" />
               </div>
               {text(block, "caption") && <figcaption className="text-center text-sm text-slate-500">{text(block, "caption")}</figcaption>}
             </figure>
@@ -43,7 +44,7 @@ export default function PublishedBlogBlocks({ blocks }: { blocks: BlogBlock[] })
             <div key={key} className="grid gap-3 sm:grid-cols-2">
               {images.map((image, imageIndex) => (
                 <div key={`${key}-${imageIndex}`} className="relative h-52 overflow-hidden rounded-xl bg-slate-100">
-                  <Image src={image.src} alt={image.alt ?? ""} fill unoptimized className="object-cover" />
+                  <Image src={cloudinaryPublicImageUrl(image.src)} alt={image.alt ?? ""} fill unoptimized className="object-cover" />
                 </div>
               ))}
             </div>

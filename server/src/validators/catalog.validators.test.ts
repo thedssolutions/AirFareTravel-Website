@@ -40,6 +40,31 @@ test("validates category-specific offers and fixed price units", () => {
   assert.equal(hotel.success, true);
 });
 
+test("accepts valid multi-city flight legs", () => {
+  const result = flightOfferSchema.safeParse({
+    slug: "delhi-bengaluru-dubai",
+    name: "Delhi, Bengaluru and Dubai",
+    summary: "Multi-city flight option",
+    price: 65000,
+    currency: "INR",
+    priceUnit: "per_person",
+    attributes: {
+      origin: "Delhi",
+      destination: "Dubai",
+      tripType: "multi",
+      departureDate: "2027-03-10",
+      cabin: "Economy",
+      seatsAvailable: 6,
+      legs: [
+        { from: "Delhi", to: "Bengaluru", date: "2027-03-10" },
+        { from: "Bengaluru", to: "Dubai", date: "2027-03-12" },
+      ],
+    },
+  });
+
+  assert.equal(result.success, true);
+});
+
 test("rejects invalid flight dates, inconsistent round trips, and invalid price units", () => {
   const result = flightOfferSchema.safeParse({
     slug: "invalid-flight",

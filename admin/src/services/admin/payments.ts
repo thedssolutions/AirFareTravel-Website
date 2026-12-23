@@ -6,7 +6,7 @@ export type AdminPaymentGateway = "paypal" | "cashfree" | "ccavenue" | "sabpaisa
 export type AdminPayment = {
   id: string;
   sourceType: "booking" | "enquiry" | "guest";
-  sourceId: string;
+  sourceId?: string;
   customerName: string;
   customerEmail: string;
   service: string;

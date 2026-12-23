@@ -12,7 +12,7 @@ export const metadata = pageMeta("Bus Booking Assistance", "Search intercity bus
 export default function BusPage() {
   return (
     <>
-      <PageHero eyebrow="Bus" title="Intercity bus travel" subtitle="Enter your route and date and we will help you with bus options." crumbs={[{ label: "Bus" }]}>
+      <PageHero eyebrow="Bus" title="Intercity bus travel" subtitle="Enter your route and date and we will help you with bus options." crumbs={[{ label: "Bus" }]} backgroundImage="/Bus.png" textPosition="center" textTone="light" contentWidth="narrow" singleLineTitle>
         <SearchCard><BusSearchForm /></SearchCard>
       </PageHero>
       <section className="section">

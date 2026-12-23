@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { routeTabs, type RouteTab } from "@/data/home-content";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 import { SectionShell } from "./SectionShell";
 import { SectionTabs, TabPanel, useTabs } from "./SectionTabs";
 
@@ -32,7 +33,7 @@ export function TrendingRoutes({ tabs = routeTabs }: { tabs?: RouteTab[] }) {
                 className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-brand hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
                 <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl">
-                  <Image src={r.image} alt="" fill sizes="64px" className="object-cover" />
+                  <Image src={cloudinaryPublicImageUrl(r.image)} alt="" fill sizes="64px" className="object-cover" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-x-1.5 font-bold leading-snug text-ink">

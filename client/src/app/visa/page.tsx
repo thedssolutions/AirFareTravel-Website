@@ -12,7 +12,7 @@ export const metadata = pageMeta("Visa Assistance", "Get guidance on visa requir
 export default function VisaPage() {
   return (
     <>
-      <PageHero eyebrow="Visa" title="Visa assistance for your trip" subtitle="Tell us your plans and we will guide you on requirements and the application process." crumbs={[{ label: "Visa" }]} />
+      <PageHero eyebrow="Visa" title="Visa assistance for your trip" subtitle="Tell us your plans and we will guide you on requirements and the application process." crumbs={[{ label: "Visa" }]} backgroundImage="/Visa.png" textPosition="center" contentWidth="narrow" />
 
       <section className="section">
         <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.2fr]">

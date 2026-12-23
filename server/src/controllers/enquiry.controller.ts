@@ -4,6 +4,7 @@ import type { ParsedQs } from "qs";
 import { Enquiry } from "../models/Enquiry";
 import { User } from "../models/User";
 import type { EnquiryLocals } from "../validators/enquiry.validator";
+import { sendEnquiryEmail } from "../services/mailer";
 
 export const createEnquiry: RequestHandler<
   ParamsDictionary,
@@ -43,6 +44,19 @@ export const createEnquiry: RequestHandler<
     fields,
     customerUserId: user?._id,
   });
+
+  try {
+    await sendEnquiryEmail({
+      id: enquiry.id,
+      type: enquiry.type,
+      subject: enquiry.subject,
+      sourcePage: enquiry.sourcePage,
+      fields,
+      createdAt: enquiry.createdAt,
+    });
+  } catch (error) {
+    console.error("Failed to send enquiry notification email:", error);
+  }
 
   res.status(201).json({
     ok: true,

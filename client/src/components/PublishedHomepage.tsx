@@ -3,6 +3,7 @@ import Link from "next/link";
 import HomepageContentLayout from "@/components/HomepageContentLayout";
 import type { PublishedAdsSettings } from "@/lib/public-content";
 import { isSafePublicUrl } from "@/lib/public-url";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 
 type HomeSection = {
   id: string;
@@ -24,12 +25,12 @@ function HomepageSectionContent({ section }: { section: HomeSection }) {
       <div className="container-x">
         {section.backgroundImageUrl && (
           <div className="relative mb-8 h-64 overflow-hidden rounded-2xl bg-slate-100 sm:h-80">
-            <Image src={section.backgroundImageUrl} alt="" fill unoptimized className="object-cover" />
+            <Image src={cloudinaryPublicImageUrl(section.backgroundImageUrl)} alt="" fill unoptimized className="object-cover" />
           </div>
         )}
         {section.imageUrl && (
           <div className="relative mb-8 h-64 overflow-hidden rounded-2xl bg-slate-100 sm:h-80">
-            <Image src={section.imageUrl} alt="" fill unoptimized className="object-cover" />
+            <Image src={cloudinaryPublicImageUrl(section.imageUrl)} alt="" fill unoptimized className="object-cover" />
           </div>
         )}
         {section.title && <h1 className="text-3xl font-bold text-ink sm:text-4xl">{section.title}</h1>}
@@ -50,7 +51,7 @@ function HomepageSectionContent({ section }: { section: HomeSection }) {
               <article key={card.id} className="card overflow-hidden">
                 {card.imageUrl && (
                   <div className="relative h-48 bg-slate-100">
-                    <Image src={card.imageUrl} alt="" fill unoptimized className="object-cover" />
+                    <Image src={cloudinaryPublicImageUrl(card.imageUrl)} alt="" fill unoptimized className="object-cover" />
                   </div>
                 )}
                 <div className="p-5">

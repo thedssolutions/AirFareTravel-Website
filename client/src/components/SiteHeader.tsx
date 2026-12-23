@@ -22,6 +22,7 @@ import {
 
 import { useAuth } from "@/components/AuthProvider";
 import { NAV, SERVICES, CURRENCIES, FOOTER, SITE } from "@/lib/data";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 import { whatsappLink } from "@/lib/config";
 import type { PublishedHeader } from "@/lib/public-content";
 import { isSafePublicUrl } from "@/lib/public-url";
@@ -389,7 +390,7 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
           {/* Logo */}
           <Link href="/" aria-label={`${SITE.name} home`} className="shrink-0">
             <Image
-              src={settings?.logoUrl || SITE.logo}
+              src={cloudinaryPublicImageUrl(settings?.logoUrl || SITE.logo)}
               alt={settings?.logoAlt || SITE.name}
               width={150}
               height={48}
@@ -680,7 +681,7 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <Link href="/" onClick={closeMobileMenu} aria-label={`${SITE.name} home`} className="shrink-0">
                 <Image
-                  src={settings?.logoUrl || SITE.logo}
+                  src={cloudinaryPublicImageUrl(settings?.logoUrl || SITE.logo)}
                   alt={settings?.logoAlt || SITE.name}
                   width={150}
                   height={48}

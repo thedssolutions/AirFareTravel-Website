@@ -3,7 +3,7 @@ import type { RequestHandler } from "express";
 import bcrypt from "bcryptjs";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { env } from "../config/env";
-import { issueAccessToken, setAuthCookie } from "../middleware/auth";
+import { clearAuthCookie, issueAccessToken, readToken, setAuthCookie } from "../middleware/auth";
 import { User } from "../models/User";
 import { UserSession } from "../models/UserSession";
 import { deleteCloudinaryImage, requireCloudinary, uploadImage } from "../lib/cloudinary";
@@ -109,7 +109,7 @@ async function sendSession(
     purgeAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000),
   });
   const accessToken = issueAccessToken(user.id, user.role, session.id);
-  setAuthCookie(res, accessToken);
+  setAuthCookie(res, accessToken, user.role);
   res.status(status).json({ ok: true, data: { user: safeUser(user), accessToken } });
 }
 
@@ -272,9 +272,7 @@ export const changePassword: RequestHandler = async (req, res) => {
 };
 
 export const logout: RequestHandler = async (req, res) => {
-  const authorization = req.header("authorization");
-  const token = req.cookies?.accessToken ??
-    (authorization?.startsWith("Bearer ") ? authorization.slice(7) : undefined);
+  const token = readToken(req);
   if (token) {
     let payload: string | JwtPayload | undefined;
     try {
@@ -294,12 +292,7 @@ export const logout: RequestHandler = async (req, res) => {
       );
     }
   }
-  res.clearCookie("accessToken", {
-    httpOnly: true,
-    secure: env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-  });
+  clearAuthCookie(res, req);
   res.json({ ok: true, data: { signedOut: true } });
 };
 

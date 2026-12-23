@@ -53,7 +53,7 @@ export default async function Home() {
           title: story.title,
           excerpt: story.excerpt,
           category: story.category,
-          image: story.image ?? "/images/home/stories/dg-1.svg",
+          image: story.image ?? "/blog-flight-tips-clouds.jpg",
           href: `/blogs/${story.slug}`,
         })),
       }]

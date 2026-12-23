@@ -4,8 +4,7 @@ const cloudinaryCloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim(
 
 const nextConfig: NextConfig = {
   images: {
-    // Images are loaded from the existing site for now.
-    // Download them into /public and switch to local paths when you go live.
+    // Allow Cloudinary delivery for migrated public assets and legacy images.
     remotePatterns: [
       { protocol: "https", hostname: "www.airfaretravelinfo.com" },
       ...(cloudinaryCloudName

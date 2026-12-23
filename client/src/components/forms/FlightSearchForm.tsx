@@ -112,6 +112,7 @@ export default function FlightSearchForm() {
         ...(trip === "round" ? { returnDate } : {}),
         tripType: trip === "round" ? "round" : trip === "multi" ? "multi" : "oneway",
         cabin,
+        ...(trip === "multi" ? { legs: JSON.stringify(active) } : {}),
       });
       setOffers(results);
       if (results.length === 0) setSearchUnavailable(true);
@@ -140,7 +141,7 @@ export default function FlightSearchForm() {
     <form onSubmit={submit} noValidate aria-label="Flight search">
       <fieldset className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
         <legend className="sr-only">Trip type</legend>
-        {([["round", "Round trip"], ["oneway", "One way"], ["multi", "Multi-city"]] as [Trip, string][]).map(([t, l]) => (
+        {([["oneway", "One way"], ["round", "Round trip"], ["multi", "Multi-city"]] as [Trip, string][]).map(([t, l]) => (
           <label key={t} className="flex cursor-pointer items-center gap-2">
             <input type="radio" name="trip" checked={trip === t} onChange={() => { setTrip(t); setErrors({}); }} className="accent-brand" />
             {l}

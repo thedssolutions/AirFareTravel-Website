@@ -14,7 +14,7 @@ export const metadata = pageMeta("Book Domestic & International Flights", "Searc
 export default function FlightsPage() {
   return (
     <>
-      <PageHero eyebrow="Flights" title="Book your flight at a low cost" subtitle="Tell us where and when you want to fly and our experts will get back to you with options." crumbs={[{ label: "Flights" }]}>
+      <PageHero eyebrow="Flights" title="Book your flight at a low cost" subtitle="Tell us where and when you want to fly and our experts will get back to you with options." crumbs={[{ label: "Flights" }]} backgroundImage="/Flights.png" textPosition="center" verticalTextPosition="bottom" contentWidth="narrow">
         <SearchCard><FlightSearchForm /></SearchCard>
       </PageHero>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 
 /** Shows a real image when one exists; otherwise a theme-coloured placeholder. */
 export default function MediaBox({ src, alt, label, icon = "✈️", className = "h-44" }: { src?: string; alt: string; label?: string; icon?: string; className?: string }) {
@@ -9,7 +10,7 @@ export default function MediaBox({ src, alt, label, icon = "✈️", className =
     return (
       <div className={`relative overflow-hidden ${className}`}>
         <img
-          src={src}
+          src={cloudinaryPublicImageUrl(src)}
           alt={alt}
           loading="lazy"
           decoding="async"

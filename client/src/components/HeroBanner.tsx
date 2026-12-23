@@ -8,9 +8,9 @@
  */
 
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
-import Image from "next/image";
 import { ArrowLeft, ArrowLeftRight, Building2, Hotel, Luggage, Plane, Send, Bus, Ship, CarFront, Stamp, Coins, Globe2, GraduationCap, Package } from "lucide-react";
 import { submitEnquiry, type EnquiryPayload } from "@/lib/submit-enquiry";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 import { SectionTabs, TabPanel, useTabs, type TabDef } from "./SectionTabs";
 
 const SERVICES: TabDef[] = [
@@ -60,22 +60,15 @@ const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12";
 const FLIGHT_GRID = "grid grid-cols-2 gap-3 lg:grid-cols-12";
 
 function FlightsFields({ today }: { today?: string }) {
-  const [trip, setTrip] = useState<"oneway" | "round">("round");
-  const [mobileTrip, setMobileTrip] = useState<"oneway" | "round" | "multicity">("oneway");
-  const [isMobile, setIsMobile] = useState(false);
+  const [trip, setTrip] = useState<"oneway" | "round" | "multi">("round");
+  const [legs, setLegs] = useState([
+    { from: "", to: "", date: "" },
+    { from: "", to: "", date: "" },
+  ]);
   const [cabin, setCabin] = useState("Economy");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [departure, setDeparture] = useState("");
-  const activeTrip = isMobile ? (mobileTrip === "round" ? "round" : "oneway") : trip;
-
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 1023px)");
-    const update = () => setIsMobile(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
 
   return (
     <>
@@ -83,18 +76,15 @@ function FlightsFields({ today }: { today?: string }) {
         {([
           ["oneway", "One way"],
           ["round", "Round trip"],
-          ["multicity", "Multi city"],
+          ["multi", "Multi city"],
         ] as const).map(([value, label]) => (
           <button
             key={value}
             type="button"
-            aria-pressed={mobileTrip === value}
-            onClick={() => {
-              setMobileTrip(value);
-              setTrip(value === "round" ? "round" : "oneway");
-            }}
+            aria-pressed={trip === value}
+            onClick={() => setTrip(value)}
             className={`min-h-11 rounded-lg px-1 text-xs font-semibold transition ${
-              mobileTrip === value ? "bg-blue-100 text-brand shadow-sm" : "text-slate-600"
+              trip === value ? "bg-blue-100 text-brand shadow-sm" : "text-slate-600"
             }`}
           >
             {label}
@@ -105,20 +95,18 @@ function FlightsFields({ today }: { today?: string }) {
         <div role="radiogroup" aria-label="Trip type" className="hidden gap-6 lg:flex">
           {(
             [
-              ["round", "Round trip"],
               ["oneway", "One way"],
+              ["round", "Round trip"],
+              ["multi", "Multi city"],
             ] as const
           ).map(([val, text]) => (
             <label key={val} className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-ink">
               <input
                 type="radio"
-                name={isMobile ? undefined : "tripType"}
+                name="tripType"
                 value={val}
                 checked={trip === val}
-                onChange={() => {
-                  setTrip(val);
-                  setMobileTrip(val);
-                }}
+                onChange={() => setTrip(val)}
                 className="h-4 w-4 accent-brand"
               />
               {text}
@@ -135,64 +123,122 @@ function FlightsFields({ today }: { today?: string }) {
           </select>
         </label>
       </div>
-      {isMobile && (
+      {trip !== "multi" ? (
+        <div className={`mt-4 ${FLIGHT_GRID}`}>
+          <div className="relative lg:col-span-3">
+            <Field label="From">
+              <input name="from" required value={from} onChange={(e) => setFrom(e.target.value)} placeholder="City or airport" autoComplete="off" className={CONTROL} />
+            </Field>
+            <button
+              type="button"
+              aria-label="Swap From and To"
+              onClick={() => {
+                setFrom(to);
+                setTo(from);
+              }}
+              className="absolute -right-6 top-[28px] z-10 flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-brand shadow-sm transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand lg:-right-[26px]"
+            >
+              <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+          <Field label="To" className="lg:col-span-3">
+            <input name="to" required value={to} onChange={(e) => setTo(e.target.value)} placeholder="City or airport" autoComplete="off" className={CONTROL} />
+          </Field>
+          <Field label="Departure" className="lg:col-span-2">
+            <input type="date" name="departure" required min={today} value={departure} onChange={(e) => setDeparture(e.target.value)} className={CONTROL} />
+          </Field>
+          <Field label="Return" className="lg:col-span-2">
+            <input type="date" name="returnDate" required={trip === "round"} disabled={trip === "oneway"} min={departure || today} className={CONTROL} />
+          </Field>
+          <Field label="Travellers" className="lg:col-span-2">
+            <select name="travellers" defaultValue="1" className={CONTROL}>
+              {COUNT(9, "Traveller", "Travellers")}
+            </select>
+          </Field>
+          <Field label="Cabin class" className="lg:hidden">
+            <select name="cabin" value={cabin} onChange={(event) => setCabin(event.target.value)} className={CONTROL}>
+              <option>Economy</option>
+              <option>Premium Economy</option>
+              <option>Business</option>
+              <option>First</option>
+            </select>
+          </Field>
+        </div>
+      ) : (
         <>
-          <input type="hidden" name="tripType" value={activeTrip} />
-          <input type="hidden" name="tripMode" value={mobileTrip} />
+          <input type="hidden" name="multiCityItinerary" value={JSON.stringify(legs)} />
+          <div className="mt-4 space-y-3">
+            {legs.map((leg, index) => (
+              <div key={index} className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_11rem_auto]">
+                <Field label={`Flight ${index + 1} - From`}>
+                  <input
+                    name={`flight${index + 1}From`}
+                    required
+                    value={leg.from}
+                    onChange={(event) => setLegs((current) => current.map((item, i) => i === index ? { ...item, from: event.target.value } : item))}
+                    placeholder="City or airport"
+                    autoComplete="off"
+                    className={CONTROL}
+                  />
+                </Field>
+                <Field label={`Flight ${index + 1} - To`}>
+                  <input
+                    name={`flight${index + 1}To`}
+                    required
+                    value={leg.to}
+                    onChange={(event) => setLegs((current) => current.map((item, i) => i === index ? { ...item, to: event.target.value } : item))}
+                    placeholder="City or airport"
+                    autoComplete="off"
+                    className={CONTROL}
+                  />
+                </Field>
+                <Field label={`Departure ${index + 1}`}>
+                  <input
+                    type="date"
+                    name={`flight${index + 1}Date`}
+                    required
+                    min={today}
+                    value={leg.date}
+                    onChange={(event) => setLegs((current) => current.map((item, i) => i === index ? { ...item, date: event.target.value } : item))}
+                    className={CONTROL}
+                  />
+                </Field>
+                {index > 1 ? (
+                  <button type="button" onClick={() => setLegs((current) => current.filter((_, i) => i !== index))} className="h-10 self-end rounded-lg border border-red-200 px-3 text-sm font-semibold text-red-600">
+                    Remove
+                  </button>
+                ) : <span className="hidden lg:block" />}
+              </div>
+            ))}
+          </div>
+          {legs.length < 5 && (
+            <button type="button" onClick={() => setLegs((current) => [...current, { from: "", to: "", date: "" }])} className="mt-3 text-sm font-semibold text-brand hover:underline">
+              + Add another city
+            </button>
+          )}
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:max-w-xl">
+            <Field label="Travellers">
+              <select name="travellers" defaultValue="1" className={CONTROL}>
+                {COUNT(9, "Traveller", "Travellers")}
+              </select>
+            </Field>
+            <Field label="Cabin class">
+              <select name="cabin" value={cabin} onChange={(event) => setCabin(event.target.value)} className={CONTROL}>
+                <option>Economy</option>
+                <option>Premium Economy</option>
+                <option>Business</option>
+                <option>First</option>
+              </select>
+            </Field>
+          </div>
         </>
       )}
-
-      <div className={`mt-4 ${FLIGHT_GRID}`}>
-        <div className="relative lg:col-span-3">
-          <Field label="From">
-            <input name="from" required value={from} onChange={(e) => setFrom(e.target.value)} placeholder="City or airport" autoComplete="off" className={CONTROL} />
-          </Field>
-          <button
-            type="button"
-            aria-label="Swap From and To"
-            onClick={() => {
-              setFrom(to);
-              setTo(from);
-            }}
-            className="absolute -right-6 top-[28px] z-10 flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-brand shadow-sm transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand lg:-right-[26px]"
-          >
-            <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-        <Field label="To" className="lg:col-span-3">
-          <input name="to" required value={to} onChange={(e) => setTo(e.target.value)} placeholder="City or airport" autoComplete="off" className={CONTROL} />
-        </Field>
-        <Field label="Departure" className="lg:col-span-2">
-          <input type="date" name="departure" required min={today} value={departure} onChange={(e) => setDeparture(e.target.value)} className={CONTROL} />
-        </Field>
-        <Field label="Return" className="lg:col-span-2">
-          <input type="date" name="returnDate" required={activeTrip === "round"} disabled={activeTrip === "oneway"} min={departure || today} className={CONTROL} />
-        </Field>
-        {mobileTrip === "multicity" && (
-          <Field label="Next destination" className="col-span-2 lg:col-span-3">
-            <input name="nextDestination" placeholder="Add another city" className={CONTROL} />
-          </Field>
-        )}
-        <Field label="Travellers" className="lg:col-span-2">
-          <select name="travellers" defaultValue="1" className={CONTROL}>
-            {COUNT(9, "Traveller", "Travellers")}
-          </select>
-        </Field>
-        <Field label="Cabin class" className="lg:hidden">
-          <select value={cabin} onChange={(event) => setCabin(event.target.value)} className={CONTROL}>
-            <option>Economy</option>
-            <option>Premium Economy</option>
-            <option>Business</option>
-            <option>First</option>
-          </select>
-        </Field>
-      </div>
       <fieldset className="mt-5 w-full min-w-0 max-w-full [min-inline-size:0] lg:hidden">
         <legend className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Special fares</legend>
         <div className="flex gap-2 overflow-x-auto pb-2">
           {["Regular", "Student", "Armed Forces", "Senior Citizen", "Medical Staff"].map((fare, index) => (
             <label key={fare} className="shrink-0 cursor-pointer">
-              <input type="radio" name={isMobile ? "specialFare" : undefined} value={fare} defaultChecked={index === 0} className="peer sr-only" />
+              <input type="radio" name="specialFare" value={fare} defaultChecked={index === 0} className="peer sr-only" />
               <span className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-700 peer-checked:border-brand peer-checked:bg-blue-50 peer-checked:text-brand">
                 {fare}
               </span>
@@ -338,11 +384,9 @@ type Status = "idle" | "sending" | "sent" | "error";
 
 export function HeroBanner({
   onSubmit = submitEnquiry,
-  image = "/images/home/hero.svg",
 }: {
   /** override to send the enquiry somewhere else */
   onSubmit?: (payload: EnquiryPayload) => Promise<void>;
-  image?: string;
 }) {
   const base = useId();
   const { value: service, onChange, interacted } = useTabs("flights");
@@ -350,14 +394,7 @@ export function HeroBanner({
   const [status, setStatus] = useState<Status>("idle");
   const [resets, setResets] = useState(0);
   const [mobileFormOpen, setMobileFormOpen] = useState(false);
-  const [background, setBackground] = useState(0);
-  const backgrounds = ["/images/home/hero.svg", "/images/home/destinations/dubai.svg", "/images/home/destinations/bali.svg"];
   const activeService = ALL_SERVICES.find((item) => item.id === service);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setBackground((index) => (index + 1) % backgrounds.length), 5000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   // local date (not UTC) so "today" is right in every time zone; set after mount to avoid hydration mismatch
   useEffect(() => {
@@ -396,9 +433,11 @@ export function HeroBanner({
   };
 
   return (
-    <section aria-label="Enquiry" className="relative -mt-[136px] flex min-h-[624px] items-center overflow-hidden bg-cover bg-center pb-[104px] pt-28 transition-[background-image] duration-700 sm:-mt-[144px] sm:pb-32" style={{ backgroundImage: `linear-gradient(90deg,rgba(4,24,56,.3),rgba(4,24,56,.06)),url('${backgrounds[background]}')` }}>
-      {/* the banner image carries no text */}
-      {image !== "/images/home/hero.svg" && <Image src={image} alt="" fill priority sizes="100vw" className="object-cover object-center" />}
+    <section aria-label="Enquiry" className="relative -mt-[136px] flex min-h-[624px] items-center overflow-hidden pb-[104px] pt-28 sm:-mt-[144px] sm:pb-32">
+      <picture className="absolute inset-0" aria-hidden="true">
+        <source media="(max-width: 767px)" srcSet={cloudinaryPublicImageUrl("/airfare-canyon-background-mobile.jpg")} />
+        <img src={cloudinaryPublicImageUrl("/airfare-canyon-background.jpg")} alt="" className="size-full object-cover" />
+      </picture>
       <h1 className="sr-only">AirFare Travel Info</h1>
 
       <button

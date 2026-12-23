@@ -33,6 +33,8 @@ function readableGateway(gateway: AdminPaymentGateway): string {
 }
 
 function PaymentRow({ payment }: { payment: AdminPayment }) {
+  const referenceId = payment.sourceId || payment.id;
+
   return (
     <tr className="align-top">
       <td className="px-4 py-3">
@@ -40,7 +42,7 @@ function PaymentRow({ payment }: { payment: AdminPayment }) {
         {payment.customerEmail && <p className="text-xs text-gray-500">{payment.customerEmail}</p>}
       </td>
       <td className="px-4 py-3">
-        <p className="font-medium text-gray-900 dark:text-white">{payment.sourceId.slice(-6).toUpperCase()}</p>
+        <p className="font-medium text-gray-900 dark:text-white">{referenceId.slice(-6).toUpperCase()}</p>
         <p className="text-xs capitalize text-gray-500">{payment.sourceType === "guest" ? "Direct guest payment" : `${payment.sourceType} · ${payment.subject || payment.service}`}</p>
       </td>
       <td className="px-4 py-3 font-medium text-gray-800 dark:text-gray-200">{readableGateway(payment.gateway)}</td>
@@ -177,7 +179,7 @@ export default function AdminPayments() {
               <thead className="bg-gray-50 text-gray-600 dark:bg-gray-900 dark:text-gray-300">
                 <tr>
                   <th className="px-4 py-3 text-start font-medium">Customer</th>
-                  <th className="px-4 py-3 text-start font-medium">Booking reference</th>
+                  <th className="px-4 py-3 text-start font-medium">Payment reference</th>
                   <th className="px-4 py-3 text-start font-medium">Gateway</th>
                   <th className="px-4 py-3 text-start font-medium">Status</th>
                   <th className="px-4 py-3 text-start font-medium">Amount</th>

@@ -162,11 +162,18 @@ export const updateAdminEnquiry: RequestHandler = async (req, res) => {
   if (input.payableAmount !== undefined) update.payableAmount = input.payableAmount;
   if (input.payableCurrency !== undefined) update.payableCurrency = input.payableCurrency;
   if (input.paymentActive === true) {
-    const email = [...enquiry.fields.entries()]
-      .find(([key]) => ["email", "customeremail"].includes(key.toLowerCase().replace(/[^a-z]/g, "")))?.[1]
-      ?.trim().toLowerCase();
-    if (!email) throw new AppError(400, "CUSTOMER_EMAIL_REQUIRED", "Add a customer email to this enquiry before activating payment.");
-    const customer = await User.findOne({ role: "customer", email }).select("_id");
+    let customer = enquiry.customerUserId
+      ? await User.findOne({ _id: enquiry.customerUserId, role: "customer" }).select("_id")
+      : null;
+    if (!customer) {
+      const email = [...enquiry.fields.entries()]
+        .find(([key]) => ["email", "customeremail"].includes(key.toLowerCase().replace(/[^a-z]/g, "")))?.[1]
+        ?.trim().toLowerCase();
+      if (!email) {
+        throw new AppError(400, "CUSTOMER_EMAIL_REQUIRED", "Add a customer email to this enquiry before activating payment.");
+      }
+      customer = await User.findOne({ role: "customer", email }).select("_id");
+    }
     if (!customer) {
       throw new AppError(409, "CUSTOMER_ACCOUNT_NOT_FOUND", "No customer account matches this enquiry email. The customer must create an account with this email before payment can be activated.");
     }

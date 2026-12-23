@@ -7,6 +7,11 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
   return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
 }, "Enter a valid calendar date.");
 const currency = z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/);
+const flightLeg = z.object({
+  from: label,
+  to: label,
+  date: isoDate,
+}).strict();
 const commonFields = {
   slug,
   name: label.max(140),
@@ -32,9 +37,13 @@ export const flightOfferSchema = catalogItem(
     flightNumber: z.string().trim().max(20).optional(),
     cabin: z.enum(["Economy", "Premium Economy", "Business", "First"]),
     seatsAvailable: z.number().int().min(0).max(500),
+    legs: z.array(flightLeg).min(2).max(5).optional(),
   }).strict().refine(
     (attributes) => attributes.tripType !== "round" || Boolean(attributes.returnDate),
     { path: ["returnDate"], message: "Return date is required for a round trip." },
+  ).refine(
+    (attributes) => attributes.tripType !== "multi" || Boolean(attributes.legs?.length),
+    { path: ["legs"], message: "At least two flight legs are required for a multi-city trip." },
   ),
 );
 
@@ -116,6 +125,7 @@ export const flightSearchSchema = z.object({
   returnDate: isoDate.optional(),
   tripType: z.enum(["oneway", "round", "multi"]).optional(),
   cabin: z.enum(["Economy", "Premium Economy", "Business", "First"]).optional(),
+  legs: z.string().trim().max(5000).optional(),
 }).strict();
 
 export const hotelSearchSchema = z.object({

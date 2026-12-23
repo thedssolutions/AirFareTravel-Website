@@ -10,6 +10,7 @@
     "start": "node dist/server.js",
     "check": "tsc --noEmit",
     "media:migrate-static": "tsx src/scripts/migrate-static-images.ts",
+    "media:upload-client-public": "tsx src/scripts/upload-client-public-images.ts",
     "test": "tsx --test src/validators/*.test.ts src/app.test.ts"
   },
   "dependencies": {

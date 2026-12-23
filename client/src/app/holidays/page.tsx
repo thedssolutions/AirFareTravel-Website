@@ -11,7 +11,7 @@ export const metadata = pageMeta("Holiday Packages", "Browse international and d
 export default function HolidaysPage() {
   return (
     <>
-      <PageHero eyebrow="Holidays" title="Holiday packages for every traveller" subtitle="International and domestic tours, from family breaks to honeymoons. Enquire for dates and pricing." crumbs={[{ label: "Holidays" }]} />
+      <PageHero eyebrow="Holidays" title="Holiday packages for every traveller" subtitle="International and domestic tours, from family breaks to honeymoons. Enquire for dates and pricing." crumbs={[{ label: "Holidays" }]} backgroundImage="/holiday.jpg" textPosition="right" verticalTextPosition="top" />
       <section className="section">
         <div className="container-x">
           <SectionHeading align="left" eyebrow="Packages" title="Find your next holiday" />

@@ -216,7 +216,23 @@ export default function PaymentsPage() {
             <section className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
               <CreditCard className="mx-auto size-10 text-slate-400" aria-hidden="true" />
               <h2 className="mt-3 font-semibold text-slate-900">No payments due</h2>
-              <p className="mt-1 text-sm text-slate-600">When our team activates a payment for your booking or enquiry, it will appear here.</p>
+              <p className="mt-1 text-sm text-slate-600">
+                When our team activates a payment for your booking or enquiry, it will appear here. Enquiry payments are linked to the customer account matching the enquiry email.
+              </p>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => {
+                  setLoading(true);
+                  setError("");
+                  void reload()
+                    .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Could not load payable bookings."))
+                    .finally(() => setLoading(false));
+                }}
+                className="btn-outline mt-4 disabled:opacity-50"
+              >
+                Refresh payments
+              </button>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 {gatewayOrder.map((id) => {
                   const gateway = gatewayMap.get(id);

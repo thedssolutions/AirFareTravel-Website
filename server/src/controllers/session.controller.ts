@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { env } from "../config/env";
+import { clearAuthCookie } from "../middleware/auth";
 import { UserSession } from "../models/UserSession";
 import { AppError } from "../utils/app-error";
 
@@ -56,12 +56,7 @@ export const revokeAccountSession: RequestHandler = async (req, res) => {
   if (!session) throw new AppError(404, "SESSION_NOT_FOUND", "This active device session was not found.");
 
   if (session.id === auth.sessionId) {
-    res.clearCookie("accessToken", {
-      httpOnly: true,
-      secure: env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-    });
+    clearAuthCookie(res, req);
   }
   res.json({ ok: true, data: { revoked: true } });
 };

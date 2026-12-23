@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { storyTabs, type StoryTab } from "@/data/home-content";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 import { SectionShell } from "./SectionShell";
 import { SectionTabs, TabPanel, useTabs } from "./SectionTabs";
 
@@ -33,7 +34,7 @@ export function TravelStories({ tabs = storyTabs }: { tabs?: StoryTab[] }) {
                 >
                   <span className="relative block aspect-[16/10] overflow-hidden">
                     <Image
-                      src={s.image}
+                      src={cloudinaryPublicImageUrl(s.image)}
                       alt=""
                       fill
                       sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"

@@ -196,6 +196,14 @@ async function providerFetch(
       debugId: providerErrorText(providerBody?.debug_id),
       issues,
     });
+    if (response.status === 401 || response.status === 403) {
+      const environment = provider === "PayPal" ? env.PAYPAL_ENVIRONMENT : env.CASHFREE_ENVIRONMENT;
+      throw new AppError(
+        503,
+        "PAYMENT_GATEWAY_AUTH_FAILED",
+        `${provider} rejected the configured ${environment} credentials or API permissions. Check that the client ID and secret belong to the same ${environment} merchant app.`,
+      );
+    }
     if (provider === "PayPal" && issues.some(({ issue }) => issue === "CURRENCY_NOT_SUPPORTED")) {
       throw new AppError(400, "UNSUPPORTED_PAYMENT_CURRENCY", "PayPal does not support this currency. Choose another currency or payment method.");
     }
@@ -233,6 +241,13 @@ async function paypalAccessToken(): Promise<string> {
       error: typeof paypalError.error === "string" ? paypalError.error.slice(0, 100) : "unknown",
       debugId: typeof paypalError.debug_id === "string" ? paypalError.debug_id.slice(0, 100) : undefined,
     });
+    if (response.status === 401 && paypalError.error === "invalid_client") {
+      throw new AppError(
+        503,
+        "PAYMENT_GATEWAY_AUTH_FAILED",
+        `PayPal rejected the configured ${env.PAYPAL_ENVIRONMENT} client ID and secret. Use the matching credentials from the same ${env.PAYPAL_ENVIRONMENT} PayPal app.`,
+      );
+    }
     throw new AppError(502, "PAYMENT_PROVIDER_ERROR", "PayPal could not authorize this payment.");
   }
   return (body as { access_token: string }).access_token;

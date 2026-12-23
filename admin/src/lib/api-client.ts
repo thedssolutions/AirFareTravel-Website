@@ -6,12 +6,25 @@ if (!configuredApiBaseUrl) {
 
 const API_BASE_URL = configuredApiBaseUrl.replace(/\/+$/, "");
 
+type ValidationDetails = {
+  fieldErrors?: Record<string, string[] | undefined>;
+  formErrors?: string[];
+};
+
 type ApiErrorBody = {
   error?: {
     code?: string;
     message?: string;
+    details?: ValidationDetails;
   };
 };
+
+function validationDetails(details?: ValidationDetails): string[] {
+  if (!details) return [];
+  const fieldErrors = Object.entries(details.fieldErrors ?? {})
+    .flatMap(([field, messages]) => (messages ?? []).map((message) => `${field}: ${message}`));
+  return [...(details.formErrors ?? []), ...fieldErrors];
+}
 
 export class ApiError extends Error {
   constructor(
@@ -31,6 +44,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
       ...init,
       credentials: "include",
       headers: {
+        "X-Client-Type": "admin",
         ...(init.body ? { "Content-Type": "application/json" } : {}),
         ...init.headers,
       },
@@ -51,8 +65,12 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 
   if (!response.ok) {
     const error = body as ApiErrorBody | undefined;
+    const message = error?.error?.message ?? `The API responded with an error (${response.status}).`;
+    const details = error?.error?.code === "VALIDATION_ERROR"
+      ? validationDetails(error.error.details)
+      : [];
     throw new ApiError(
-      error?.error?.message ?? `The API responded with an error (${response.status}).`,
+      details.length > 0 ? `${message} ${details.join(" ")}` : message,
       response.status,
       error?.error?.code,
     );

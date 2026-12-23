@@ -6,7 +6,7 @@ AirFare Travel is a travel booking and enquiry platform with a customer website,
 
 | App | Location | Local URL | Purpose |
 | --- | --- | --- | --- |
-| Customer website | `client` | `https://air-fare-travel-website.vercel.app` | Public travel pages, customer accounts, catalog, and booking/enquiry requests |
+| Customer website | `client` | `https://airfaretravelinfo.com` | Public travel pages, customer accounts, catalog, and booking/enquiry requests |
 | Admin portal | `admin` | `https://air-fare-travel-website-lyoy.vercel.app` | Manage enquiries, booking requests, customers, travel catalog, CMS content, blogs, and media |
 | REST API | `server` | `http://localhost:5000/api/v1` | Authentication, application APIs, MongoDB persistence, and media management |
 
@@ -77,7 +77,9 @@ Restart the relevant app after changing its environment file. Rebuild the Next.j
 
 ## Images and Cloudinary
 
-Static client and admin images have been uploaded to Cloudinary. The original local image folders (`client/public/images` and `admin/public/images`) were removed after migration. The Next.js `/images/*` routes rewrite to the corresponding Cloudinary folders, so existing `/images/...` references continue to work without local copies.
+Static images from the client and admin `public/images` folders were migrated to Cloudinary; those original folders were removed. The images remaining in `client/public` have also been uploaded to `airfare-travel/client/public`, and the local copies were removed after upload verification. Client components serve these root-level assets directly from Cloudinary, so `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` is required. The Next.js `/images/*` routes rewrite to the corresponding Cloudinary folders.
+
+To upload new client public images, run `npm run media:upload-client-public` from `server`. Use `npm run media:upload-client-public -- --dry-run` to preview the number of files. This command does not delete local files.
 
 New media uploaded through the admin media tools is stored in Cloudinary, with its public ID and URL recorded in MongoDB. Keep the API secret server-side.
 

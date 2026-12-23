@@ -7,6 +7,7 @@ import { Apple, SquarePen, UserRound, X } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError } from "@/lib/api-client";
 import { SITE } from "@/lib/data";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 import AuthForm, { type AuthMode } from "./forms/AuthForm";
 
 function GoogleMark() {
@@ -97,7 +98,7 @@ export default function LoginModal({ open, onClose }: { open: boolean; onClose: 
         <div className="relative grid w-full grid-cols-1 overflow-hidden rounded-[24px] bg-white shadow-2xl md:h-[min(92vh,760px)] md:grid-cols-[0.92fr_1.08fr]">
           <div className="relative hidden h-48 min-h-0 overflow-hidden bg-sky-100 md:block md:h-auto">
             <Image
-              src="/AirFareTravel%20Dream%20Journey%20Banner.png"
+              src={cloudinaryPublicImageUrl("/AirFareTravel%20Dream%20Journey%20Banner.png")}
               alt="AirFareTravel — Dream. Book. Travel."
               fill
               priority

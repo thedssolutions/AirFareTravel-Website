@@ -43,6 +43,7 @@ export const PACKAGES: TourPackage[] = [
     highlights: ["Tokyo and Kyoto", "Mount Fuji views", "Bullet-train travel", "Temples, gardens and street food"],
     featured: true,
     japan: true,
+    image: "/holiday-japan-tour.jpg",
   },
   {
     slug: "tokyo-tour-package",
@@ -53,6 +54,7 @@ export const PACKAGES: TourPackage[] = [
     summary: "Explore Japan's capital, from historic Asakusa to neon Shibuya, with room to add day trips.",
     highlights: ["Senso-ji Temple, Asakusa", "Shibuya Crossing", "Meiji Shrine", "Tsukiji and Harajuku food streets"],
     japan: true,
+    image: "/holiday-tokyo-tour.jpg",
   },
   {
     slug: "kyoto-tour-package",
@@ -63,6 +65,7 @@ export const PACKAGES: TourPackage[] = [
     summary: "Japan's former imperial capital, known for shrines, tea houses and bamboo groves.",
     highlights: ["Fushimi Inari Shrine", "Kinkaku-ji (Golden Pavilion)", "Arashiyama Bamboo Grove", "Gion district"],
     japan: true,
+    image: "/holiday-kyoto-tour.jpg",
   },
   {
     slug: "osaka-tour-package",
@@ -73,6 +76,7 @@ export const PACKAGES: TourPackage[] = [
     summary: "Japan's food capital with a famous castle, lively nightlife and easy day trips to Nara and Kyoto.",
     highlights: ["Osaka Castle", "Dotonbori food street", "Universal Studios Japan", "Day trip to Nara"],
     japan: true,
+    image: "/holiday-osaka-tour.jpg",
   },
   {
     slug: "mount-fuji-tour-package",
@@ -83,6 +87,7 @@ export const PACKAGES: TourPackage[] = [
     summary: "Lakeside views and mountain scenery around Japan's most iconic peak.",
     highlights: ["Lake Kawaguchiko", "Chureito Pagoda viewpoint", "Hakone region", "Hot spring (onsen) stays"],
     japan: true,
+    image: "/holiday-mount-fuji-tour.jpg",
   },
   {
     slug: "hokkaido-tour-package",
@@ -93,6 +98,7 @@ export const PACKAGES: TourPackage[] = [
     summary: "Japan's northern island, known for nature, seafood and seasonal landscapes.",
     highlights: ["Sapporo", "Otaru canal", "Furano flower fields (seasonal)", "Winter snow activities (seasonal)"],
     japan: true,
+    image: "/holiday-hokkaido-tour.jpg",
   },
   {
     slug: "okinawa-tour-package",
@@ -103,6 +109,7 @@ export const PACKAGES: TourPackage[] = [
     summary: "Subtropical islands with beaches, coral reefs and the distinct Ryukyu culture.",
     highlights: ["Churaumi Aquarium", "Shuri Castle area, Naha", "Kerama Islands", "Beach and snorkelling time"],
     japan: true,
+    image: "/holiday-okinawa-tour.jpg",
   },
   {
     slug: "dubai-getaway",
@@ -113,7 +120,7 @@ export const PACKAGES: TourPackage[] = [
     summary: "Skyscrapers, desert experiences, shopping and beaches in one trip.",
     highlights: ["Burj Khalifa", "Desert safari", "Dubai Marina", "Old Dubai and souks"],
     featured: true,
-    image: "/images/home/destinations/dubai.svg",
+    image: "/holiday-dubai-getaway.jpg",
   },
   {
     slug: "singapore-malaysia",
@@ -124,7 +131,7 @@ export const PACKAGES: TourPackage[] = [
     summary: "Two neighbouring cities with great food, gardens and attractions, easy to combine.",
     highlights: ["Gardens by the Bay", "Sentosa Island", "Petronas Twin Towers", "Batu Caves"],
     featured: true,
-    image: "/images/home/destinations/singapore.svg",
+    image: "/holiday-singapore-malaysia.jpg",
   },
   {
     slug: "europe-highlights",
@@ -135,7 +142,7 @@ export const PACKAGES: TourPackage[] = [
     summary: "Multi-city Europe routes built around your preferred countries and travel dates.",
     highlights: ["Paris and the Eiffel Tower", "Rome and the Colosseum", "Swiss mountain scenery", "Amsterdam canals"],
     featured: true,
-    image: "/images/home/destinations/paris.svg",
+    image: "/holiday-europe-highlights.jpg",
   },
   {
     slug: "thailand-holiday",
@@ -145,6 +152,7 @@ export const PACKAGES: TourPackage[] = [
     categories: ["Beach", "Family", "Honeymoon"],
     summary: "Island beaches, temples and city life across Bangkok, Phuket and beyond.",
     highlights: ["Bangkok temples", "Phuket and Phi Phi islands", "Floating markets", "Thai cuisine"],
+    image: "/holiday-thailand.jpg",
   },
   {
     slug: "bali-holiday",
@@ -154,6 +162,7 @@ export const PACKAGES: TourPackage[] = [
     categories: ["Beach", "Honeymoon", "Adventure"],
     summary: "Beaches, rice terraces and temples on the Island of the Gods.",
     highlights: ["Ubud rice terraces", "Uluwatu Temple", "Beach clubs of Seminyak", "Mount Batur sunrise trek"],
+    image: "/holiday-bali.jpg",
   },
   {
     slug: "maldives-escape",
@@ -163,6 +172,7 @@ export const PACKAGES: TourPackage[] = [
     categories: ["Honeymoon", "Beach"],
     summary: "Overwater villas, lagoons and snorkelling for a restful island stay.",
     highlights: ["Resort islands", "Snorkelling and diving", "Sunset cruises", "Spa retreats"],
+    image: "/holiday-maldives-escape.jpg",
   },
   {
     slug: "kashmir-holiday",
@@ -172,6 +182,7 @@ export const PACKAGES: TourPackage[] = [
     categories: ["Honeymoon", "Family", "Adventure"],
     summary: "Valleys, lakes and mountain views in northern India.",
     highlights: ["Dal Lake shikara ride", "Gulmarg", "Pahalgam", "Mughal Gardens"],
+    image: "/holiday-kashmir.jpg",
   },
   {
     slug: "himachal-manali-shimla",
@@ -181,6 +192,7 @@ export const PACKAGES: TourPackage[] = [
     categories: ["Adventure", "Family", "Honeymoon"],
     summary: "Hill-station breaks with mountain scenery, cafés and outdoor activities.",
     highlights: ["Solang Valley", "Mall Road, Shimla", "Rohtang area (seasonal access)", "River and valley views"],
+    image: "/holiday-himachal-manali-shimla.jpg",
   },
   {
     slug: "goa-beach-holiday",
@@ -190,6 +202,7 @@ export const PACKAGES: TourPackage[] = [
     categories: ["Beach", "Family"],
     summary: "Beaches, heritage churches and seafood on India's west coast.",
     highlights: ["North and South Goa beaches", "Old Goa churches", "Water sports", "Beach shacks"],
+    image: "/holiday-goa-beach.jpg",
   },
   {
     slug: "kerala-backwaters",
@@ -199,6 +212,7 @@ export const PACKAGES: TourPackage[] = [
     categories: ["Honeymoon", "Family", "Cultural"],
     summary: "Houseboats, tea gardens and Ayurveda in the south of India.",
     highlights: ["Alleppey houseboat", "Munnar tea hills", "Kochi heritage area", "Ayurveda wellness"],
+    image: "/holiday-kerala-backwaters.jpg",
   },
   {
     slug: "rajasthan-heritage",
@@ -208,6 +222,7 @@ export const PACKAGES: TourPackage[] = [
     categories: ["Cultural", "Family"],
     summary: "Forts, palaces and desert towns across Jaipur, Jodhpur and Udaipur.",
     highlights: ["Amber Fort, Jaipur", "Mehrangarh Fort, Jodhpur", "Lake Pichola, Udaipur", "Desert camping"],
+    image: "/holiday-rajasthan-heritage.jpg",
   },
 ];
 

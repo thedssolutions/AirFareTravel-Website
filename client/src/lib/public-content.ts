@@ -124,7 +124,7 @@ export function toPublicBlogPost(blog: PublishedBlog): BlogPost {
     category: CATEGORY_LABELS[blog.category] ?? blog.category,
     date: blog.publishDate,
     author: blog.authorName,
-    image: blog.featuredImage || "/images/home/stories/dg-1.svg",
+    image: blog.featuredImage || "/blog-flight-tips-clouds.jpg",
     body: body.length ? body : blockBody.length ? blockBody : [blog.excerpt],
     blocks: blog.blocks,
   };

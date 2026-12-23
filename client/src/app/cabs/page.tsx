@@ -14,7 +14,7 @@ export const metadata = pageMeta("Cab Booking & Airport Transfers", "Airport tra
 export default function CabsPage() {
   return (
     <>
-      <PageHero eyebrow="Cabs" title="Cabs and airport transfers" subtitle="Tell us your pick-up, drop and date. We reply with a quote." crumbs={[{ label: "Cabs" }]}>
+      <PageHero eyebrow="Cabs" title="Cabs and airport transfers" subtitle="Tell us your pick-up, drop and date. We reply with a quote." crumbs={[{ label: "Cabs" }]} backgroundImage="/Cab.png" textPosition="right">
         <SearchCard><CabSearchForm /></SearchCard>
       </PageHero>
       <section className="section">

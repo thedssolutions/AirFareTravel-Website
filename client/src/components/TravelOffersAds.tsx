@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Bus, Hotel, Plane, Ship, X } from "lucide-react";
 import type { PublishedAdsSettings } from "@/lib/public-content";
 import { isSafePublicUrl } from "@/lib/public-url";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 
 type TravelAdCategory = PublishedAdsSettings["items"][number]["category"];
 
@@ -101,7 +102,7 @@ export default function TravelOffersAds({
           className="offer-slide-enter relative mb-3 aspect-[2.4/1] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm lg:hidden"
         >
           {imageIsSafe ? (
-            <Image src={activeAd.imageUrl} alt="" fill unoptimized sizes="100vw" className="object-cover" />
+            <Image src={cloudinaryPublicImageUrl(activeAd.imageUrl)} alt="" fill unoptimized sizes="100vw" className="object-cover" />
           ) : (
             <div className="size-full bg-gradient-to-br from-[#0b2f63] via-brand to-sky-500" />
           )}
@@ -188,7 +189,7 @@ export default function TravelOffersAds({
           <div className={`relative overflow-hidden bg-gradient-to-br from-[#0b2f63] via-brand to-sky-500 ${placement === "sidebar" ? "travel-offers-image h-full w-[40%] flex-none lg:h-auto lg:min-h-24 lg:w-auto lg:flex-1" : "h-40 sm:h-56"}`}>
             {imageIsSafe && (
               <Image
-                src={activeAd.imageUrl}
+                src={cloudinaryPublicImageUrl(activeAd.imageUrl)}
                 alt=""
                 fill
                 unoptimized

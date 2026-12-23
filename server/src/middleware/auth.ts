@@ -11,10 +11,30 @@ function isUserRole(role: unknown): role is UserRole {
   return role === "customer" || role === "admin" || role === "subadmin";
 }
 
-function readToken(req: Parameters<RequestHandler>[0]): string | undefined {
+export function authCookieName(clientType: string | undefined): string {
+  if (clientType === "admin") return "staffAccessToken";
+  if (clientType === "customer") return "customerAccessToken";
+  return "accessToken";
+}
+
+export function readToken(req: Parameters<RequestHandler>[0]): string | undefined {
   const authorization = req.header("authorization");
   if (authorization?.startsWith("Bearer ")) return authorization.slice(7);
-  return req.cookies?.accessToken;
+  return req.cookies?.[authCookieName(req.header("x-client-type"))];
+}
+
+export function clearAuthCookie(
+  res: Parameters<RequestHandler>[1],
+  req: Parameters<RequestHandler>[0],
+): void {
+  const options = {
+    httpOnly: true,
+    secure: env.NODE_ENV === "production",
+    sameSite: "lax" as const,
+    path: "/",
+  };
+  res.clearCookie(authCookieName(req.header("x-client-type")), options);
+  res.clearCookie("accessToken", options);
 }
 
 function isDuplicateKeyError(error: unknown): boolean {
@@ -67,7 +87,7 @@ async function resolveSessionAuth(
       session.purgeAt <= now
     ) return null;
 
-    setAuthCookie(res, issueAccessToken(user.id, user.role, session.id));
+    setAuthCookie(res, issueAccessToken(user.id, user.role, session.id), user.role);
     return { userId: user.id, role: user.role, sessionId: session.id };
   }
 
@@ -186,12 +206,22 @@ export function issueAccessToken(userId: string, role: UserRole, sessionId: stri
   });
 }
 
-export function setAuthCookie(res: Parameters<RequestHandler>[1], token: string): void {
-  res.cookie("accessToken", token, {
+export function setAuthCookie(
+  res: Parameters<RequestHandler>[1],
+  token: string,
+  role: UserRole,
+): void {
+  res.cookie(role === "customer" ? "customerAccessToken" : "staffAccessToken", token, {
     httpOnly: true,
     secure: env.NODE_ENV === "production",
     sameSite: "lax",
     maxAge: env.JWT_TTL_SECONDS * 1000,
+    path: "/",
+  });
+  res.clearCookie("accessToken", {
+    httpOnly: true,
+    secure: env.NODE_ENV === "production",
+    sameSite: "lax",
     path: "/",
   });
 }

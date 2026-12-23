@@ -13,7 +13,7 @@ export const metadata = pageMeta("Cruises", "Explore international and domestic 
 export default function CruisePage() {
   return (
     <>
-      <PageHero eyebrow="Cruise" title="Set sail on your next cruise" subtitle="Choose a destination, date and cruise line. We check current sailings and prices for you." crumbs={[{ label: "Cruise" }]}>
+      <PageHero eyebrow="Cruise" title={<><span className="block">Set sail on your</span><span className="block">next cruise</span></>} subtitle="Choose a destination, date and cruise line. We check current sailings and prices for you." crumbs={[{ label: "Cruise" }]} backgroundImage="/Cruise.png" textPosition="right" contentWidth="medium">
         <SearchCard><CruiseSearchForm /></SearchCard>
       </PageHero>
       <section className="section">

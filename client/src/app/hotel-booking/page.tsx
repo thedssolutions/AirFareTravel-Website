@@ -13,7 +13,7 @@ export const metadata = pageMeta("Hotel Booking", "Find hotels in popular domest
 export default function HotelsPage() {
   return (
     <>
-      <PageHero eyebrow="Hotels" title="Find the right stay" subtitle="Share your destination and dates. We reply with hotel options and prices." crumbs={[{ label: "Hotels" }]}>
+      <PageHero eyebrow="Hotels" title="Find the right stay" subtitle="Share your destination and dates. We reply with hotel options and prices." crumbs={[{ label: "Hotels" }]} backgroundImage="/Hotel.png" textPosition="center">
         <SearchCard><HotelSearchForm /></SearchCard>
       </PageHero>
       <section className="section">

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { destinationTabs, type DestinationTab } from "@/data/home-content";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 import { ScrollRow } from "./ScrollRow";
 import { SectionShell } from "./SectionShell";
 import { SectionTabs, TabPanel, useTabs } from "./SectionTabs";
@@ -38,11 +39,11 @@ export function PopularDestinations({ tabs = destinationTabs }: { tabs?: Destina
               className="shrink-0 basis-[70%] snap-start sm:basis-[calc(50%_-_10px)] lg:basis-[calc(25%_-_15px)]"
             >
               <Link
-                href={`/get-a-quote?destination=${encodeURIComponent(d.name)}`}
+                href={`/destinations/${d.slug}`}
                 className="group relative block aspect-[3/4] overflow-hidden rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
                 <Image
-                  src={d.image}
+                  src={cloudinaryPublicImageUrl(d.image)}
                   alt=""
                   fill
                   sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 70vw"

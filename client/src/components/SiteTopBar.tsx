@@ -10,6 +10,7 @@ import {
   type PaymentGatewayId,
   type PaymentCurrency,
 } from "@/lib/payments-api";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 
 function isPaymentCurrency(value: string): value is PaymentCurrency {
   return PAYMENT_CURRENCIES.includes(value);
@@ -150,7 +151,7 @@ export default function SiteTopBar() {
           <div className="pointer-events-none absolute -right-8 -top-12 size-36 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <Image
-              src="/iata.webp"
+              src={cloudinaryPublicImageUrl("/iata.webp")}
               alt="IATA"
               width={80}
               height={52}

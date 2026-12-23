@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     });
     await transport.sendMail({
       from: process.env.MAIL_FROM || user,
-      to: process.env.MAIL_TO || "info@airfaretravelinfo.com",
+      to: process.env.MAIL_TO || "infoairfaretravels10@gmail.com",
       replyTo,
       subject,
       text,

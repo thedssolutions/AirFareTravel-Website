@@ -3,6 +3,13 @@ import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import test from "node:test";
 import { app } from "./app";
+import { authCookieName } from "./middleware/auth";
+
+test("uses separate auth cookies for customer and admin frontends", () => {
+  assert.equal(authCookieName("customer"), "customerAccessToken");
+  assert.equal(authCookieName("admin"), "staffAccessToken");
+  assert.equal(authCookieName(undefined), "accessToken");
+});
 
 test("POST /api/v1/enquiries returns a structured 400 for invalid input", async () => {
   const server = app.listen(0, "127.0.0.1");
@@ -57,14 +64,14 @@ test("allows the local admin frontend through credentialed CORS", async () => {
     const response = await fetch(`http://127.0.0.1:${address.port}/api/v1/auth/me`, {
       method: "OPTIONS",
       headers: {
-        Origin: "https://air-fare-travel-website-lyoy.vercel.app",
+        Origin: "http://localhost:3000",
         "Access-Control-Request-Method": "GET",
         "Access-Control-Request-Headers": "content-type",
       },
     });
 
     assert.equal(response.status, 204);
-    assert.equal(response.headers.get("access-control-allow-origin"), "https://air-fare-travel-website-lyoy.vercel.app");
+    assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:3000");
     assert.equal(response.headers.get("access-control-allow-credentials"), "true");
   } finally {
     await new Promise<void>((resolve, reject) => {

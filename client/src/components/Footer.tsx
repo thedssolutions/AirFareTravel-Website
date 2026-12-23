@@ -6,6 +6,7 @@ import { FOOTER, NAV, SITE } from "@/lib/data";
 import { whatsappLink } from "@/lib/config";
 import type { PublishedFooter } from "@/lib/public-content";
 import { isSafePublicUrl } from "@/lib/public-url";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 import TravelOffersFooterLink from "@/components/TravelOffersFooterLink";
 
 type Address = typeof FOOTER.registered;
@@ -152,7 +153,7 @@ export default function Footer({ settings }: { settings?: PublishedFooter | null
         <div className="mx-auto hidden max-w-7xl grid-cols-4 gap-10 px-4 lg:grid lg:px-8 xl:px-10">
           <div>
             {settings.logoUrl && (
-              <Image src={settings.logoUrl} alt="Airfare Travel" width={200} height={60} unoptimized className="mb-4 h-auto max-h-14 w-auto rounded bg-white p-2" />
+              <Image src={cloudinaryPublicImageUrl(settings.logoUrl)} alt="Airfare Travel" width={200} height={60} unoptimized className="mb-4 h-auto max-h-14 w-auto rounded bg-white p-2" />
             )}
             {settings.description && <p className="text-sm leading-relaxed">{settings.description}</p>}
             {settings.address && <p className="mt-4 flex items-start gap-2 text-sm"><MapPin className="mt-1 size-4 shrink-0 text-sky-300" aria-hidden="true" /><span>{settings.address}</span></p>}
@@ -184,7 +185,7 @@ export default function Footer({ settings }: { settings?: PublishedFooter | null
         </div>
         <div className="mx-auto max-w-7xl px-4 pb-5 pt-8 lg:hidden">
           {settings.logoUrl && (
-            <Image src={settings.logoUrl} alt="Airfare Travel" width={200} height={60} unoptimized className="h-12 w-auto rounded bg-white p-2" />
+            <Image src={cloudinaryPublicImageUrl(settings.logoUrl)} alt="Airfare Travel" width={200} height={60} unoptimized className="h-12 w-auto rounded bg-white p-2" />
           )}
           {settings.description && <p className="mt-4 text-sm leading-relaxed text-slate-300">{settings.description}</p>}
           <MobileContactActions phone={settings.phone || SITE.phoneDomestic} email={settings.email || SITE.email} />
@@ -243,7 +244,7 @@ export default function Footer({ settings }: { settings?: PublishedFooter | null
       <div className="mx-auto mt-8 hidden max-w-7xl flex-col items-center justify-between gap-6 border-t border-slate-800 px-4 py-8 lg:flex lg:flex-row lg:px-8 xl:px-10">
         <Image src={SITE.footerLogo} alt="Airfare Travel" width={200} height={47} className="h-auto w-48 rounded bg-white p-2" />
         <figure className="flex flex-col items-center gap-2">
-          <Image src="/iata.webp" alt="IATA" width={120} height={72} className="h-14 w-20 rounded-md border border-slate-200 bg-white p-2 object-contain" />
+          <Image src={cloudinaryPublicImageUrl("/iata.webp")} alt="IATA" width={120} height={72} className="h-14 w-20 rounded-md border border-slate-200 bg-white p-2 object-contain" />
           <figcaption className="whitespace-nowrap text-sm font-semibold tracking-wide text-white">IATA Code - 14042092</figcaption>
         </figure>
         <div className="flex flex-wrap justify-center gap-4 text-sm">
@@ -264,7 +265,7 @@ export default function Footer({ settings }: { settings?: PublishedFooter | null
         <div className="flex items-center justify-between gap-4">
           <Image src={SITE.footerLogo} alt="Airfare Travel" width={200} height={47} className="h-auto w-36 rounded bg-white p-2" />
           <figure className="flex flex-col items-center gap-1.5">
-            <Image src="/iata.webp" alt="IATA" width={96} height={60} className="h-12 w-16 rounded-md border border-slate-200 bg-white p-2 object-contain" />
+            <Image src={cloudinaryPublicImageUrl("/iata.webp")} alt="IATA" width={96} height={60} className="h-12 w-16 rounded-md border border-slate-200 bg-white p-2 object-contain" />
             <figcaption className="whitespace-nowrap text-xs font-semibold tracking-wide text-white">IATA Code - 14042092</figcaption>
           </figure>
         </div>
