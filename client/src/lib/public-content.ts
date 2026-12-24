@@ -63,6 +63,32 @@ export type PublishedAdsSettings = {
   }>;
 };
 
+export type PublishedManagedPage = {
+  key: string;
+  slug: string;
+  title: string;
+  description: string;
+  bannerImageUrl: string;
+  bannerTitle: string;
+  bannerSubtitle: string;
+  seoTitle: string;
+  seoDescription: string;
+  ogImageUrl: string;
+  bodyHtml: string;
+  sections: Array<{
+    id: string;
+    type: string;
+    title: string;
+    subtitle: string;
+    description: string;
+    imageUrl: string;
+    backgroundImageUrl: string;
+    buttons: Array<{ label: string; url: string }>;
+    cards: Array<{ id: string; title: string; description: string; imageUrl: string; linkUrl: string }>;
+    enabled: boolean;
+  }>;
+};
+
 async function get<T>(path: string): Promise<T | null> {
   try {
     const response = await fetch(`${CONFIG.apiBaseUrl}${path}`, { cache: "no-store" });
@@ -80,6 +106,11 @@ async function get<T>(path: string): Promise<T | null> {
 export async function getPublishedContent<T>(key: string): Promise<T | null> {
   const result = await get<{ item: { value: T } }>(`/content/${encodeURIComponent(key)}`);
   return result?.item.value ?? null;
+}
+
+export async function getPublishedPage(slug: string): Promise<PublishedManagedPage | null> {
+  const result = await get<{ page: PublishedManagedPage }>(`/pages/${encodeURIComponent(slug)}`);
+  return result?.page ?? null;
 }
 
 export async function listPublishedBlogs(): Promise<PublishedBlog[] | null> {

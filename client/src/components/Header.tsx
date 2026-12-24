@@ -71,7 +71,7 @@ export default function Header() {
             <a href={SITE.phoneIntlHref} className="hidden sm:inline hover:underline">
               24/7 Customer Support: {SITE.phoneIntl}
             </a>
-            <Link href="/holidays" className="rounded-full bg-accent px-3 py-1 font-semibold text-ink transition hover:brightness-95">
+            <Link href="/cheap-holiday-deals" className="rounded-full bg-accent px-3 py-1 font-semibold text-ink transition hover:brightness-95">
               Explore Packages
             </Link>
           </div>
@@ -123,7 +123,7 @@ export default function Header() {
               aria-label={`Currency: ${currency.code}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={currency.flag} alt="" className="h-4 w-6 rounded-sm object-cover" />
+              <img src={currency.flag} alt={`${currency.code} flag`} className="h-4 w-6 rounded-sm object-cover" />
               {currency.code}
             </button>
             {currencyOpen && (
@@ -139,7 +139,7 @@ export default function Header() {
                       className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-slate-50"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={c.flag} alt="" className="h-4 w-6 rounded-sm object-cover" />
+                      <img src={c.flag} alt={`${c.code} flag`} className="h-4 w-6 rounded-sm object-cover" />
                       {c.code}
                     </button>
                   </li>

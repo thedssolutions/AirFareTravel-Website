@@ -45,6 +45,7 @@ export type DashboardMetrics = {
   enquiries: { total: number; byStatus: Record<string, number> };
   bookingRequests: { total: number; byStatus: Record<string, number> };
   activeOffers: Record<string, number>;
+  cms: { total: number; byStatus: Record<string, number> };
   generatedAt: string;
 };
 

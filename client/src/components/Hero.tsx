@@ -49,8 +49,8 @@ export default function Hero() {
             {tab === "Bus" && <BusSearchForm />}
             {tab === "Cruise" && <CruiseSearchForm />}
             {tab === "Cabs" && <CabSearchForm />}
-            {tab === "Visa" && <LinkPanel text="Tell us where you are travelling and we will guide you through the visa process." href="/visa" cta="Start Visa Enquiry" />}
-            {tab === "Holidays" && <LinkPanel text="Browse holiday packages and send an enquiry for the one you like." href="/holidays" cta="Browse Holidays" />}
+            {tab === "Visa" && <LinkPanel text="Tell us where you are travelling and we will guide you through the visa process." href="/visa-assistance-services" cta="Start Visa Enquiry" />}
+            {tab === "Holidays" && <LinkPanel text="Browse holiday packages and send an enquiry for the one you like." href="/cheap-holiday-deals" cta="Browse Holidays" />}
           </div>
         </div>
       </div>

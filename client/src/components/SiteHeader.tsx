@@ -219,7 +219,24 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
     ?? `https://wa.me/${SITE.phoneDomestic.replace(/\D/g, "")}?text=${encodeURIComponent("Hello Airfare Travel, I would like help with a travel enquiry.")}`;
   const hasShownGuestLogin = useRef(false);
   const pendingTripsRedirect = useRef(false);
-  const navItems = settings?.navItems?.filter((item) => item.enabled && isSafePublicUrl(item.url)).map((item) => ({ label: item.label, href: item.url })) ?? NAV;
+  const navItems = settings?.navItems?.filter((item) => item.enabled && isSafePublicUrl(item.url)).map((item) => ({
+    label: item.label,
+    href: item.url === "/flights"
+      ? "/flight-tickets-booking"
+      : item.url === "/hotel-booking" || item.url === "/hotels"
+        ? "/cheap-hotel-deals"
+        : item.url === "/visa"
+          ? "/visa-assistance-services"
+          : item.url === "/holidays"
+            ? "/cheap-holiday-deals"
+            : item.url === "/bus"
+              ? "/online-bus-ticket-booking"
+              : item.url === "/cruise"
+                ? "/best-cruise-deals"
+                : item.url === "/cabs"
+                  ? "/cab-booking-services"
+                  : item.url,
+  })) ?? NAV;
   const moreItems = settings
     ? settings.navItems?.flatMap((item) => (item.children ?? []).filter((child) => child.enabled && isSafePublicUrl(child.url)).map((child) => ({ label: child.label, href: child.url }))) ?? []
     : MORE;
@@ -643,7 +660,7 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
                 className="flex size-9 items-center justify-center overflow-hidden rounded-full bg-emerald-500 text-xs font-bold text-white shadow-sm"
               >
                 {user.avatarUrl ? (
-                  <Image src={user.avatarUrl} alt="" width={36} height={36} unoptimized className="size-full object-cover" />
+                  <Image src={user.avatarUrl} alt={`${user.name} profile photo`} width={36} height={36} unoptimized className="size-full object-cover" />
                 ) : getUserInitials(user.name)}
               </Link>
             ) : (
@@ -708,7 +725,7 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
                 >
                   <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-sm font-bold text-white">
                     {user.avatarUrl ? (
-                      <Image src={user.avatarUrl} alt="" width={48} height={48} unoptimized className="size-full object-cover" />
+                      <Image src={user.avatarUrl} alt={`${user.name} profile photo`} width={48} height={48} unoptimized className="size-full object-cover" />
                     ) : getUserInitials(user.name)}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -825,7 +842,7 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
               </div>
 
               <Link
-                href="/holidays"
+                href="/cheap-holiday-deals"
                 onClick={closeMobileMenu}
                 className="flex items-center gap-4 rounded-2xl border border-slate-200 p-4 transition hover:border-blue-200 hover:bg-blue-50"
               >

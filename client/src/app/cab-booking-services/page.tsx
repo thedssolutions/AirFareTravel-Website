@@ -9,7 +9,7 @@ import Link from "next/link";
 import { CAB_CATEGORIES, CAB_FAQS, CAB_SERVICES } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Cab Booking & Airport Transfers", "Airport transfers, outstation and local cab services. Share your trip details and Airfare Travel will send a quote.", "/cabs");
+export const metadata = pageMeta("cab booking services", "Airport transfers, outstation and local cab services. Share your trip details and Airfare Travel will send a quote.", "/cab-booking-services");
 
 export default function CabsPage() {
   return (

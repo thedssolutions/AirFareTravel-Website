@@ -32,10 +32,10 @@ type NavItem = { name: string; href: string; icon: LucideIcon };
 const BRAND_NAME = "AirFare Travel Info";
 
 const NAV_ITEMS: NavItem[] = [
-  { name: "Flights", href: "/flights", icon: Plane },
-  { name: "Hotels", href: "/hotels", icon: Hotel },
-  { name: "Holidays", href: "/holidays", icon: Luggage },
-  { name: "Visa", href: "/visa", icon: Stamp },
+  { name: "Flights", href: "/flight-tickets-booking", icon: Plane },
+  { name: "Hotels", href: "/cheap-hotel-deals", icon: Hotel },
+  { name: "Holidays", href: "/cheap-holiday-deals", icon: Luggage },
+  { name: "Visa", href: "/visa-assistance-services", icon: Stamp },
   { name: "About", href: "/about", icon: Info },
 ];
 

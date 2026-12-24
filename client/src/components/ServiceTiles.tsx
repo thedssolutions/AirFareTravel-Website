@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { SERVICES } from "@/lib/data";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 
 const SERVICE_DETAILS: Record<string, { icon: LucideIcon; tone: string; category: string; description: string }> = {
   Academy: {
@@ -73,11 +74,20 @@ const SERVICE_DETAILS: Record<string, { icon: LucideIcon; tone: string; category
 
 export default function ServiceTiles() {
   return (
-    <section className="relative isolate overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-brand py-14 text-white sm:py-20">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 -z-10 h-96 w-96 rounded-full bg-sky-400/20 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-20 -z-10 h-96 w-96 rounded-full bg-indigo-400/20 blur-3xl" />
+    <section className="relative isolate overflow-clip py-14 text-white sm:py-20">
+      <div aria-hidden="true" className="absolute inset-0 -z-20">
+        <div className="sticky top-0 h-[100svh] overflow-hidden">
+          <img
+            src={cloudinaryPublicImageUrl("/tokyo.jpg")}
+            alt=""
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-slate-950/65" />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/35 via-slate-950/20 to-slate-950/75" />
+        </div>
+      </div>
 
-      <div className="container-x">
+      <div className="container-x relative z-10">
         <div className="mx-auto max-w-3xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-sky-100">
             Travel support, all in one place

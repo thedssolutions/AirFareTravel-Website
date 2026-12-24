@@ -12,7 +12,7 @@ import { wishlistRouter } from "./wishlist.routes";
 import { enquiryRouter } from "./enquiry.routes";
 import { adminRouter } from "./admin.routes";
 import { publicBlogRouter } from "./blog.routes";
-import { getPublishedContent } from "../controllers/content.controller";
+import { getPublishedContent, getPublishedPageBySlug } from "../controllers/content.controller";
 import { paymentRouter } from "./payment.routes";
 
 export const apiRouter = Router();
@@ -31,6 +31,7 @@ apiRouter.get("/health", (_req, res) => {
 apiRouter.use("/enquiries", enquiryRouter);
 apiRouter.use("/blogs", publicBlogRouter);
 apiRouter.get("/content/:key", getPublishedContent);
+apiRouter.get("/pages/:slug", getPublishedPageBySlug);
 apiRouter.use("/admin", adminRouter);
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/wishlist", wishlistRouter);

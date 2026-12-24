@@ -6,7 +6,7 @@ import CTASection from "@/components/ui/CTASection";
 import { PACKAGES, PACKAGE_FAQS } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Holiday Packages", "Browse international and domestic holiday packages: adventure, family, honeymoon and more. Enquire with Airfare Travel for a tailored plan.", "/holidays");
+export const metadata = pageMeta("cheap holiday deals", "Browse international and domestic holiday packages: adventure, family, honeymoon and more. Enquire with Airfare Travel for a tailored plan.", "/cheap-holiday-deals");
 
 export default function HolidaysPage() {
   return (

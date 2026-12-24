@@ -42,6 +42,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
+      cache: "no-store",
       credentials: "include",
       headers: {
         "X-Client-Type": "admin",

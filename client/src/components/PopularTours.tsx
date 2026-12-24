@@ -43,7 +43,7 @@ export default function PopularTours() {
           <button type="button" onClick={() => move(-1)} aria-label="Previous tours" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm"><ArrowLeft size={18} /></button>
           <button type="button" onClick={() => move(1)} aria-label="Next tours" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm"><ArrowRight size={18} /></button>
         </div>
-        <div className="mt-8 text-center"><Link href="/holidays" className="btn-outline">View all holiday packages</Link></div>
+        <div className="mt-8 text-center"><Link href="/cheap-holiday-deals" className="btn-outline">View all holiday packages</Link></div>
       </div>
     </section>
   );

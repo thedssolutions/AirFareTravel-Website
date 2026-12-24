@@ -7,7 +7,7 @@ import CTASection from "@/components/ui/CTASection";
 import { BUS_ROUTES } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Bus Booking Assistance", "Search intercity bus travel across India and get booking assistance from Airfare Travel.", "/bus");
+export const metadata = pageMeta("online bus ticket booking", "Search intercity bus travel across India and get booking assistance from Airfare Travel.", "/online-bus-ticket-booking");
 
 export default function BusPage() {
   return (

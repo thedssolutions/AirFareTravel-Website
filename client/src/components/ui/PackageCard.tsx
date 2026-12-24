@@ -5,7 +5,7 @@ import MediaBox from "./MediaBox";
 export default function PackageCard({ pkg }: { pkg: TourPackage }) {
   const detailHref = pkg.catalogManaged
     ? `/form-page?service=Holidays&destination=${encodeURIComponent(pkg.destination)}`
-    : `/holidays/${pkg.slug}`;
+    : `/cheap-holiday-deals/${pkg.slug}`;
   return (
     <article className="card card-hover flex h-full flex-col overflow-hidden">
       <div className="relative">
@@ -24,7 +24,7 @@ export default function PackageCard({ pkg }: { pkg: TourPackage }) {
         <p className="mt-3 text-sm font-semibold text-ink">{pkg.priceFrom ? `From ${pkg.priceFrom}` : <span className="font-medium text-slate-500">Price on request</span>}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Link href={detailHref} className="btn-outline px-3">{pkg.catalogManaged ? "Request Details" : "View Details"}</Link>
-          <Link href={pkg.catalogManaged ? detailHref : `/holidays/${pkg.slug}#enquire`} className="btn-primary px-3">Enquire Now</Link>
+          <Link href={pkg.catalogManaged ? detailHref : `/cheap-holiday-deals/${pkg.slug}#enquire`} className="btn-primary px-3">Enquire Now</Link>
         </div>
       </div>
     </article>

@@ -5,10 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { destinationTabs, type DestinationTab } from "@/data/home-content";
-import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 import { ScrollRow } from "./ScrollRow";
 import { SectionShell } from "./SectionShell";
 import { SectionTabs, TabPanel, useTabs } from "./SectionTabs";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 
 export function PopularDestinations({ tabs = destinationTabs }: { tabs?: DestinationTab[] }) {
   const base = useId();
@@ -44,7 +44,7 @@ export function PopularDestinations({ tabs = destinationTabs }: { tabs?: Destina
               >
                 <Image
                   src={cloudinaryPublicImageUrl(d.image)}
-                  alt=""
+                  alt={`${d.name}, ${d.country} travel destination`}
                   fill
                   sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 70vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"

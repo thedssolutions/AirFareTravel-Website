@@ -35,7 +35,7 @@ export function TravelStories({ tabs = storyTabs }: { tabs?: StoryTab[] }) {
                   <span className="relative block aspect-[16/10] overflow-hidden">
                     <Image
                       src={cloudinaryPublicImageUrl(s.image)}
-                      alt=""
+                      alt={s.title}
                       fill
                       sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                       unoptimized

@@ -8,7 +8,7 @@ import CTASection from "@/components/ui/CTASection";
 import { HOTEL_DESTINATIONS, HOTEL_FAQS } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Hotel Booking", "Find hotels in popular domestic and international destinations. Send your stay details and Airfare Travel will share options.", "/hotel-booking");
+export const metadata = pageMeta("cheap hotel deals", "Find hotels in popular domestic and international destinations. Send your stay details and Airfare Travel will share options.", "/cheap-hotel-deals");
 
 export default function HotelsPage() {
   return (

@@ -22,13 +22,13 @@ export const SITE = {
 };
 
 export const NAV = [
-  { label: "Flights", href: "/flights" },
-  { label: "Hotels", href: "/hotel-booking" },
-  { label: "Visa", href: "/visa" },
-  { label: "Holidays", href: "/holidays" },
-  { label: "Bus", href: "/bus" },
-  { label: "Cruise", href: "/cruise" },
-  { label: "Cabs", href: "/cabs" },
+  { label: "Flights", href: "/flight-tickets-booking" },
+  { label: "Hotels", href: "/cheap-hotel-deals" },
+  { label: "Visa", href: "/visa-assistance-services" },
+  { label: "Holidays", href: "/cheap-holiday-deals" },
+  { label: "Bus", href: "/online-bus-ticket-booking" },
+  { label: "Cruise", href: "/best-cruise-deals" },
+  { label: "Cabs", href: "/cab-booking-services" },
 ];
 
 export const CURRENCIES = [
@@ -97,13 +97,13 @@ export const FOOTER = {
     email: "info@airfaretravelinfo.com",
   },
   explore: [
-    { label: "Vacations", href: "/holidays" },
-    { label: "Bus Travel", href: "/bus" },
-    { label: "Cruises", href: "/cruise" },
-    { label: "Destinations", href: "/holidays" },
+    { label: "Vacations", href: "/cheap-holiday-deals" },
+    { label: "Bus Travel", href: "/online-bus-ticket-booking" },
+    { label: "Cruises", href: "/best-cruise-deals" },
+    { label: "Destinations", href: "/cheap-holiday-deals" },
   ],
   company: [
-    { label: "Travelling", href: "/visa" },
+    { label: "Travelling", href: "/visa-assistance-services" },
     { label: "About Us", href: "/about-us" },
     { label: "Contact", href: "/contactus" },
     { label: "Blogs", href: "/blogs" },

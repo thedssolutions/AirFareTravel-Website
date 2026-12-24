@@ -102,7 +102,7 @@ export default function TravelOffersAds({
           className="offer-slide-enter relative mb-3 aspect-[2.4/1] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm lg:hidden"
         >
           {imageIsSafe ? (
-            <Image src={cloudinaryPublicImageUrl(activeAd.imageUrl)} alt="" fill unoptimized sizes="100vw" className="object-cover" />
+            <Image src={cloudinaryPublicImageUrl(activeAd.imageUrl)} alt={activeAd.title} fill unoptimized sizes="100vw" className="object-cover" />
           ) : (
             <div className="size-full bg-gradient-to-br from-[#0b2f63] via-brand to-sky-500" />
           )}
@@ -190,7 +190,7 @@ export default function TravelOffersAds({
             {imageIsSafe && (
               <Image
                 src={cloudinaryPublicImageUrl(activeAd.imageUrl)}
-                alt=""
+                alt={activeAd.title}
                 fill
                 unoptimized
                 sizes="(max-width: 640px) 100vw, 1100px"

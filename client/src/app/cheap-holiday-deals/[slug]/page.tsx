@@ -15,7 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = getPackage(slug);
-  return p ? pageMeta(p.title, p.summary, `/holidays/${p.slug}`) : {};
+  return p ? pageMeta(p.title, p.summary, `/cheap-holiday-deals/${p.slug}`) : {};
 }
 
 const list = (items: string[]) => (
@@ -30,7 +30,7 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <PageHero compact eyebrow={pkg.region} title={pkg.title} subtitle={pkg.destination} crumbs={[{ label: "Holidays", href: "/holidays" }, { label: pkg.title }]} />
+      <PageHero compact eyebrow={pkg.region} title={pkg.title} subtitle={pkg.destination} crumbs={[{ label: "Holidays", href: "/cheap-holiday-deals" }, { label: pkg.title }]} />
       <section className="section">
         <div className="container-x grid gap-10 lg:grid-cols-[1.6fr_1fr]">
           <div className="space-y-10">
@@ -102,7 +102,7 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
           <div className="container-x">
             <SectionHeading title="Related packages" />
             <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{related.map((p) => <PackageCard key={p.slug} pkg={p} />)}</div>
-            <div className="mt-8 text-center"><Link href="/holidays" className="btn-outline">Back to all packages</Link></div>
+            <div className="mt-8 text-center"><Link href="/cheap-holiday-deals" className="btn-outline">Back to all packages</Link></div>
           </div>
         </section>
       )}

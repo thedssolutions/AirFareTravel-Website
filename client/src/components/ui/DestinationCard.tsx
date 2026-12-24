@@ -12,7 +12,7 @@ export default function DestinationCard({ item, service, icon = "📍", primary 
         <p className="text-xs text-slate-500">{item.country}</p>
         <p className="mt-2 flex-1 text-sm text-slate-600">{item.blurb}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <Link href={primary?.href ?? "/holidays"} className="btn-outline px-3">{primary?.label ?? "View Details"}</Link>
+          <Link href={primary?.href ?? "/cheap-holiday-deals"} className="btn-outline px-3">{primary?.label ?? "View Details"}</Link>
           <Link href={enquire} className="btn-primary px-3">Book Now</Link>
         </div>
       </div>

@@ -436,7 +436,7 @@ export function HeroBanner({
     <section aria-label="Enquiry" className="relative -mt-[136px] flex min-h-[624px] items-center overflow-hidden pb-[104px] pt-28 sm:-mt-[144px] sm:pb-32">
       <picture className="absolute inset-0" aria-hidden="true">
         <source media="(max-width: 767px)" srcSet={cloudinaryPublicImageUrl("/airfare-canyon-background-mobile.jpg")} />
-        <img src={cloudinaryPublicImageUrl("/airfare-canyon-background.jpg")} alt="" className="size-full object-cover" />
+        <img src={cloudinaryPublicImageUrl("/airfare-canyon-background.jpg")} alt="Airfare Travel scenic journey background" className="size-full object-cover" />
       </picture>
       <h1 className="sr-only">AirFare Travel Info</h1>
 

@@ -54,7 +54,7 @@ export default function DestinationExplorer({
         <div className="mt-6"><EmptyState title={`No ${noun} found`} action={{ label: "Clear filters", onClick: () => { setQ(""); setGroup("All"); setSort("default"); } }} /></div>
       ) : (
         <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {list.map((d) => <DestinationCard key={d.slug} item={d} service={service} icon={icon} primary={{ label: "Holiday ideas", href: `/holidays?q=${encodeURIComponent(d.name.split(" ")[0])}` }} />)}
+          {list.map((d) => <DestinationCard key={d.slug} item={d} service={service} icon={icon} primary={{ label: "Holiday ideas", href: `/cheap-holiday-deals?q=${encodeURIComponent(d.name.split(" ")[0])}` }} />)}
         </div>
       )}
     </div>

@@ -7,7 +7,7 @@ import BenefitGrid from "@/components/ui/BenefitGrid";
 import { VISA_CATEGORIES, VISA_DESTINATIONS, VISA_FAQS, VISA_STEPS } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Visa Assistance", "Get guidance on visa requirements and application support for popular destinations. Airfare Travel does not guarantee visa approval.", "/visa");
+export const metadata = pageMeta("visa assistance services", "Get guidance on visa requirements and application support for popular destinations. Airfare Travel does not guarantee visa approval.", "/visa-assistance-services");
 
 export default function VisaPage() {
   return (

@@ -105,7 +105,7 @@ export default function AccountPortalShell({
           <div className="flex items-center gap-4 sm:gap-5">
             <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white/80 bg-emerald-500 text-xl font-bold text-white shadow-lg sm:size-20">
               {user.avatarUrl ? (
-                <Image src={user.avatarUrl} alt="" width={80} height={80} unoptimized className="size-full object-cover" />
+                <Image src={user.avatarUrl} alt={`${user.name} profile photo`} width={80} height={80} unoptimized className="size-full object-cover" />
               ) : getUserInitials(user.name)}
             </div>
             <div className="min-w-0">

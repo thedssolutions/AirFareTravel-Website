@@ -7,6 +7,7 @@ export function pageMeta(title: string, description: string, path: string, opts?
     description,
     alternates: { canonical: path },
     openGraph: { title, description, url: path, siteName: SITE.name, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
     robots: opts?.noindex ? { index: false, follow: true } : undefined,
   };
 }

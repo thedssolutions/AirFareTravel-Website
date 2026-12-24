@@ -8,7 +8,7 @@ import CTASection from "@/components/ui/CTASection";
 import { CRUISE_DESTINATIONS, CRUISE_FAQS, CRUISE_LINES } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Cruises", "Explore international and domestic cruise destinations and cruise lines. Send your preferences and Airfare Travel will check current sailings.", "/cruise");
+export const metadata = pageMeta("best cruise deals", "Explore international and domestic cruise destinations and cruise lines. Send your preferences and Airfare Travel will check current sailings.", "/best-cruise-deals");
 
 export default function CruisePage() {
   return (

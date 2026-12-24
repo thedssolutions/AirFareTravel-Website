@@ -58,7 +58,7 @@ export default function WhyChooseUs() {
               className="group min-h-[18rem] rounded-2xl border border-blue-100 bg-gradient-to-br from-white to-blue-50/70 p-5 text-center shadow-md transition duration-300 max-sm:hover:-translate-y-1 max-sm:hover:shadow-lg max-sm:active:scale-[0.99] sm:min-h-0 sm:border-slate-100 sm:bg-white sm:p-6 sm:shadow-sm"
             >
               <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 transition-transform duration-300 max-sm:group-hover:rotate-3 max-sm:group-hover:scale-105 sm:block sm:h-auto sm:w-auto sm:rounded-none sm:bg-transparent">
-                <Image src={cloudinaryPublicImageUrl(item.icon)} alt="" width={80} height={80} className="h-12 w-12 object-contain sm:mx-auto sm:h-20 sm:w-20" />
+                <Image src={cloudinaryPublicImageUrl(item.icon)} alt={`${item.title} feature`} width={80} height={80} className="h-12 w-12 object-contain sm:mx-auto sm:h-20 sm:w-20" />
               </span>
               <h3 className="mt-4 text-lg font-semibold">{item.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.text}</p>

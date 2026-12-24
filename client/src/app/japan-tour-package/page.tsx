@@ -24,9 +24,9 @@ export default function JapanPage() {
   const regional = JAPAN_PACKAGES.filter((p) => p.slug !== "japan-tour-package");
   return (
     <>
-      <PageHero eyebrow="Japan" title="Japan tour packages" subtitle="Temples and neon cities, mountain views and island beaches. Let us plan your Japan trip from India or the USA." crumbs={[{ label: "Holidays", href: "/holidays" }, { label: "Japan Tour Package" }]}>
+      <PageHero eyebrow="Japan" title="Japan tour packages" subtitle="Temples and neon cities, mountain views and island beaches. Let us plan your Japan trip from India or the USA." crumbs={[{ label: "Holidays", href: "/cheap-holiday-deals" }, { label: "Japan Tour Package" }]}>
         <div className="flex flex-wrap gap-3">
-          <Link href="/holidays/japan-tour-package#enquire" className="btn-accent">Enquire about Japan</Link>
+          <Link href="/cheap-holiday-deals/japan-tour-package#enquire" className="btn-accent">Enquire about Japan</Link>
           <a href="#destinations" className="btn-outline-light">Explore destinations</a>
         </div>
       </PageHero>
@@ -40,7 +40,7 @@ export default function JapanPage() {
             <div key={c.t} className="card p-6">
               <h2 className="text-xl font-bold">{c.t}</h2>
               <p className="mt-2 text-slate-600">{c.d}</p>
-              <Link href="/visa?destination=Japan" className="mt-4 inline-block text-sm font-semibold text-brand">Visa guidance for Japan →</Link>
+              <Link href="/visa-assistance-services?destination=Japan" className="mt-4 inline-block text-sm font-semibold text-brand">Visa guidance for Japan →</Link>
             </div>
           ))}
         </div>
@@ -54,7 +54,7 @@ export default function JapanPage() {
               <div key={g.place} className="card p-6">
                 <h3 className="text-xl font-bold">{g.place}</h3>
                 <ul className="mt-3 space-y-1.5 text-sm text-slate-600">{g.items.map((i) => <li key={i}>• {i}</li>)}</ul>
-                <Link href={`/holidays/${g.slug}`} className="mt-4 inline-block text-sm font-semibold text-brand">View package →</Link>
+                <Link href={`/cheap-holiday-deals/${g.slug}`} className="mt-4 inline-block text-sm font-semibold text-brand">View package →</Link>
               </div>
             ))}
           </div>
@@ -83,7 +83,7 @@ export default function JapanPage() {
                     <th scope="row" className="p-3 font-semibold">{p.title}</th>
                     <td className="p-3">{p.categories.join(", ")}</td>
                     <td className="p-3">{p.highlights.slice(0, 2).join("; ")}</td>
-                    <td className="p-3"><Link href={`/holidays/${p.slug}`} className="font-semibold text-brand">Details</Link></td>
+                    <td className="p-3"><Link href={`/cheap-holiday-deals/${p.slug}`} className="font-semibold text-brand">Details</Link></td>
                   </tr>
                 ))}
               </tbody>

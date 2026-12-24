@@ -72,6 +72,20 @@ export const getPublishedContent: RequestHandler = async (req, res) => {
   res.json({ ok: true, data: { item: { key: item.key, value: item.value, updatedAt: item.updatedAt } } });
 };
 
+export const getPublishedPageBySlug: RequestHandler = async (req, res) => {
+  const slug = String(req.params.slug).trim().toLowerCase();
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 140) {
+    throw new AppError(400, "INVALID_PAGE_SLUG", "The page slug is invalid.");
+  }
+  const item = await SiteContent.findOne({
+    key: /^page:/,
+    status: "PUBLISHED",
+    "value.slug": slug,
+  }).lean();
+  if (!item) throw new AppError(404, "PUBLISHED_PAGE_NOT_FOUND", "Published page was not found.");
+  res.json({ ok: true, data: { page: item.value } });
+};
+
 export const listContentRevisions: RequestHandler = async (req, res) => {
   const key = parseKey(String(req.params.key));
   const items = await ContentRevision.find({ entityType: "site-content", entityId: key })

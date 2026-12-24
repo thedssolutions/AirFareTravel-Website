@@ -457,7 +457,7 @@ export default function CustomerProfilePage() {
             <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <div className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-emerald-500 text-xl font-bold text-white">
                 {user.avatarUrl ? (
-                  <Image src={user.avatarUrl} alt="" width={64} height={64} unoptimized className="size-full object-cover" />
+                  <Image src={user.avatarUrl} alt={`${user.name} profile photo`} width={64} height={64} unoptimized className="size-full object-cover" />
                 ) : getUserInitials(user.name)}
               </div>
               <div className="min-w-0 flex-1">

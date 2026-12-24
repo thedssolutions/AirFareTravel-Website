@@ -20,6 +20,13 @@ import ServiceQuickLinks from "@/components/ServiceQuickLinks";
 import PublishedHomepage from "@/components/PublishedHomepage";
 import HomepageContentLayout from "@/components/HomepageContentLayout";
 import { getPublishedContent, listPublishedBlogs, toPublicBlogPost, type PublishedAdsSettings } from "@/lib/public-content";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta(
+  "Book Cheap International Flights",
+  "Book affordable domestic and international flights with Airfare Travel. Explore flight deals, get personalized booking assistance, and contact our travel experts for support.",
+  "/",
+);
 
 type HomepageSection = {
   id: string;

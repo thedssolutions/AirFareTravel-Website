@@ -9,12 +9,12 @@ import CTASection from "@/components/ui/CTASection";
 import { FLIGHT_FAQS, FLIGHT_ROUTES } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Book Domestic & International Flights", "Search domestic and international flights and get personalised booking assistance from Airfare Travel's travel experts.", "/flights");
+export const metadata = pageMeta("flight tickets booking", "Search domestic and international flights and get personalised booking assistance from Airfare Travel's travel experts.", "/flight-tickets-booking");
 
 export default function FlightsPage() {
   return (
     <>
-      <PageHero eyebrow="Flights" title="Book your flight at a low cost" subtitle="Tell us where and when you want to fly and our experts will get back to you with options." crumbs={[{ label: "Flights" }]} backgroundImage="/Flights.png" textPosition="center" verticalTextPosition="bottom" contentWidth="narrow">
+      <PageHero eyebrow="Flights" title="Flight Tickets Booking" subtitle="Tell us where and when you want to fly and our experts will get back to you with options." crumbs={[{ label: "Flights" }]} backgroundImage="/global-travel-adventure-collage.png" textPosition="center" verticalTextPosition="bottom" contentWidth="narrow" heroVariant="flight">
         <SearchCard><FlightSearchForm /></SearchCard>
       </PageHero>
 

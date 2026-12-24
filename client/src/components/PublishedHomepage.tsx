@@ -25,15 +25,19 @@ function HomepageSectionContent({ section }: { section: HomeSection }) {
       <div className="container-x">
         {section.backgroundImageUrl && (
           <div className="relative mb-8 h-64 overflow-hidden rounded-2xl bg-slate-100 sm:h-80">
-            <Image src={cloudinaryPublicImageUrl(section.backgroundImageUrl)} alt="" fill unoptimized className="object-cover" />
+            <Image src={cloudinaryPublicImageUrl(section.backgroundImageUrl)} alt={section.title || "Homepage banner"} fill unoptimized className="object-cover" />
           </div>
         )}
         {section.imageUrl && (
           <div className="relative mb-8 h-64 overflow-hidden rounded-2xl bg-slate-100 sm:h-80">
-            <Image src={cloudinaryPublicImageUrl(section.imageUrl)} alt="" fill unoptimized className="object-cover" />
+            <Image src={cloudinaryPublicImageUrl(section.imageUrl)} alt={section.title || "Homepage feature"} fill unoptimized className="object-cover" />
           </div>
         )}
-        {section.title && <h1 className="text-3xl font-bold text-ink sm:text-4xl">{section.title}</h1>}
+        {section.title && (
+          section.type === "HERO_BANNER"
+            ? <h1 className="text-3xl font-bold text-ink sm:text-4xl">{section.title}</h1>
+            : <h2 className="text-3xl font-bold text-ink sm:text-4xl">{section.title}</h2>
+        )}
         {section.subtitle && <p className="mt-3 text-lg text-slate-600">{section.subtitle}</p>}
         {section.description && <p className="mt-4 max-w-3xl leading-relaxed text-slate-600">{section.description}</p>}
         {section.buttons.length > 0 && (
@@ -51,7 +55,7 @@ function HomepageSectionContent({ section }: { section: HomeSection }) {
               <article key={card.id} className="card overflow-hidden">
                 {card.imageUrl && (
                   <div className="relative h-48 bg-slate-100">
-                    <Image src={cloudinaryPublicImageUrl(card.imageUrl)} alt="" fill unoptimized className="object-cover" />
+                    <Image src={cloudinaryPublicImageUrl(card.imageUrl)} alt={card.title} fill unoptimized className="object-cover" />
                   </div>
                 )}
                 <div className="p-5">

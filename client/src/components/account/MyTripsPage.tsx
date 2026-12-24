@@ -176,8 +176,8 @@ export default function MyTripsPage() {
               </p>
               {requests.length === 0 && (
                 <div className="mt-5 flex flex-wrap justify-center gap-3">
-                  <Link href="/flights" className="btn-primary"><Plane className="size-4" /> Plan a trip</Link>
-                  <Link href="/holidays" className="btn-outline">Browse holidays</Link>
+                  <Link href="/flight-tickets-booking" className="btn-primary"><Plane className="size-4" /> Plan a trip</Link>
+                  <Link href="/cheap-holiday-deals" className="btn-outline">Browse holidays</Link>
                 </div>
               )}
             </div>

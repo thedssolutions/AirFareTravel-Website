@@ -4,6 +4,7 @@ import { BookingRequest } from "../models/BookingRequest";
 import { Enquiry } from "../models/Enquiry";
 import { OFFER_SERVICES, getTravelOfferModel } from "../models/TravelOffer";
 import { User } from "../models/User";
+import { SiteContent } from "../models/SiteContent";
 import { AppError } from "../utils/app-error";
 import { validatePayableAmountCurrency } from "../utils/payment-amount";
 import {
@@ -28,7 +29,7 @@ function parseId(value: string): string {
 }
 
 export const getAdminDashboard: RequestHandler = async (_req, res) => {
-  const [customers, enquiryCounts, bookingCounts, activeOffers] = await Promise.all([
+  const [customers, enquiryCounts, bookingCounts, activeOffers, cmsCounts] = await Promise.all([
     User.countDocuments({ role: "customer" }),
     Enquiry.aggregate<{ _id: string; count: number }>([
       { $group: { _id: "$status", count: { $sum: 1 } } },
@@ -40,11 +41,15 @@ export const getAdminDashboard: RequestHandler = async (_req, res) => {
       const Offer = getTravelOfferModel(service);
       return [service, await Offer.countDocuments({ active: true })] as const;
     })),
+    SiteContent.aggregate<{ _id: string; count: number }>([
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+    ]),
   ]);
 
   const counts = (items: Array<{ _id: string; count: number }>) =>
     Object.fromEntries(items.map(({ _id, count }) => [_id, count]));
 
+  res.set("Cache-Control", "no-store");
   res.json({
     ok: true,
     data: {
@@ -52,6 +57,10 @@ export const getAdminDashboard: RequestHandler = async (_req, res) => {
       enquiries: { total: enquiryCounts.reduce((sum, item) => sum + item.count, 0), byStatus: counts(enquiryCounts) },
       bookingRequests: { total: bookingCounts.reduce((sum, item) => sum + item.count, 0), byStatus: counts(bookingCounts) },
       activeOffers: Object.fromEntries(activeOffers),
+      cms: {
+        total: cmsCounts.reduce((sum, item) => sum + item.count, 0),
+        byStatus: counts(cmsCounts),
+      },
       generatedAt: new Date().toISOString(),
     },
   });
