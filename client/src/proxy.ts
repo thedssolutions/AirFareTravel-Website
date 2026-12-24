@@ -4,12 +4,21 @@ const SITE_ORIGIN = "https://www.airfaretravelinfo.com";
 
 export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
-  const host = request.headers.get("host")?.split(":")[0].toLowerCase();
+  const rawHost = request.headers.get("host")?.toLowerCase() ?? "";
+  const host = rawHost.split(":")[0];
 
   if (host === "airfaretravelinfo.com") {
-    url.protocol = "https:";
-    url.host = "www.airfaretravelinfo.com";
-    return NextResponse.redirect(url, 308);
+    return NextResponse.redirect(
+      `${SITE_ORIGIN}${url.pathname}${url.search}`,
+      308,
+    );
+  }
+
+  if (host === "www.airfaretravelinfo.com" && rawHost !== "www.airfaretravelinfo.com") {
+    return NextResponse.redirect(
+      `${SITE_ORIGIN}${url.pathname}${url.search}`,
+      308,
+    );
   }
 
   if (url.pathname !== url.pathname.toLowerCase()) {
