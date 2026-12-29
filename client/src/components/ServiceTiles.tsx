@@ -79,7 +79,7 @@ export default function ServiceTiles() {
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <img
             src={cloudinaryPublicImageUrl("/tokyo.jpg")}
-            alt=""
+            alt="Tokyo travel destination with Mount Fuji"
             className="h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-slate-950/65" />

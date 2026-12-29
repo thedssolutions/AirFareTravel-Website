@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { registerSchema, updateProfileSchema } from "./auth.validators";
+import { loginSchema, registerSchema, updateProfileSchema } from "./auth.validators";
 
 test("normalizes emails and accepts customer signup details", () => {
   const result = registerSchema.safeParse({
@@ -24,6 +24,12 @@ test("rejects short passwords and phone values without enough digits", () => {
   });
 
   assert.equal(result.success, false);
+});
+
+test("allows long existing passwords at login but rejects excessively large values", () => {
+  const credentials = { email: "traveller@example.com", password: "p".repeat(80) };
+  assert.equal(loginSchema.safeParse(credentials).success, true);
+  assert.equal(loginSchema.safeParse({ ...credentials, password: "p".repeat(1025) }).success, false);
 });
 
 test("validates and normalizes passport, PAN, and booking insurance preferences", () => {

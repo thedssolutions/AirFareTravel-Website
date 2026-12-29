@@ -103,12 +103,13 @@ function MobileFooterAccordion({ title, children }: { title: string; children: R
 }
 
 function MobileContactActions({ phone, email }: { phone: string; email: string }) {
+  const phoneTel = `tel:+${phone.replace(/\D/g, "")}`;
   const waLink = whatsappLink()
     ?? `https://wa.me/${SITE.phoneDomestic.replace(/\D/g, "")}?text=${encodeURIComponent("Hello Airfare Travel, I would like help with a travel enquiry.")}`;
 
   return (
     <div className="mt-5 grid grid-cols-3 gap-2">
-      <a href={`tel:${phone}`} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/5 px-2 text-center text-xs font-medium text-white transition hover:bg-white/10">
+      <a href={phoneTel} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/5 px-2 text-center text-xs font-medium text-white transition hover:bg-white/10">
         <PhoneCall className="size-5 text-sky-300" aria-hidden="true" />
         Call us
       </a>
@@ -157,7 +158,7 @@ export default function Footer({ settings }: { settings?: PublishedFooter | null
             )}
             {settings.description && <p className="text-sm leading-relaxed">{settings.description}</p>}
             {settings.address && <p className="mt-4 flex items-start gap-2 text-sm"><MapPin className="mt-1 size-4 shrink-0 text-sky-300" aria-hidden="true" /><span>{settings.address}</span></p>}
-            {settings.phone && <div className="mt-2 text-sm"><ContactDetail href={`tel:${settings.phone}`} icon={PhoneCall}>{settings.phone}</ContactDetail></div>}
+            {settings.phone && <div className="mt-2 text-sm"><ContactDetail href={`tel:+${settings.phone.replace(/\D/g, "")}`} icon={PhoneCall}>{settings.phone}</ContactDetail></div>}
             {settings.email && <div className="mt-2 text-sm"><ContactDetail href={`mailto:${settings.email}`} icon={Mail}>{settings.email}</ContactDetail></div>}
             <TravelOffersFooterLink />
           </div>

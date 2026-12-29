@@ -68,7 +68,7 @@ function Flag({ code, emoji, className = "size-6" }: { code?: string; emoji: str
       {code && (
         <img
           src={flagImageUrl(code)}
-          alt=""
+          alt={`${code ?? "Country"} flag`}
           className="absolute inset-0 size-full object-contain"
           onError={(event) => { event.currentTarget.style.display = "none"; }}
         />
@@ -574,7 +574,7 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
                     {user.avatarUrl ? (
                       <Image
                         src={user.avatarUrl}
-                        alt=""
+                        alt={`${user.name} profile photo`}
                         width={40}
                         height={40}
                         unoptimized

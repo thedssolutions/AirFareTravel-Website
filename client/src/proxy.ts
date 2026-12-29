@@ -27,8 +27,6 @@ export function proxy(request: NextRequest) {
   }
 
   const response = NextResponse.next();
-  const canonicalPath = url.pathname === "/" ? "/" : url.pathname.replace(/\/+$/, "") || "/";
-  response.headers.set("Link", `<${SITE_ORIGIN}${canonicalPath}>; rel="canonical"`);
   response.headers.set("X-Robots-Tag", url.pathname.startsWith("/my-account")
     ? "noindex, nofollow"
     : "index, follow");

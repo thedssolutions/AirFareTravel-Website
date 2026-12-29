@@ -120,6 +120,7 @@ export default function PageHero({
 
   return (
     <section className={`relative ${backgroundImage ? "" : "bg-gradient-to-br from-brand-dark via-brand to-sky-400 text-white xl:-mt-[144px] xl:pt-[144px]"}`}>
+      {heroVariant === "flight" && <h1 className="sr-only">{title}</h1>}
       {backgroundImage ? (
         <>
           <div className="xl:hidden">
