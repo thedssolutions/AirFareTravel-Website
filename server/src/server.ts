@@ -2,12 +2,14 @@ import type { Server } from "node:http";
 import { app } from "./app";
 import { connectDatabase, disconnectDatabase } from "./config/database";
 import { env } from "./config/env";
+import { provisionConfiguredAdmin } from "./services/admin-provisioning";
 
 let server: Server | undefined;
 let shuttingDown = false;
 
 async function start(): Promise<void> {
   await connectDatabase();
+  await provisionConfiguredAdmin();
 
   server = app.listen(env.PORT, () => {
     console.info(`Airfare Travel API listening on port ${env.PORT}.`);
@@ -40,7 +42,12 @@ async function shutdown(signal: string): Promise<void> {
 process.on("SIGINT", () => void shutdown("SIGINT"));
 process.on("SIGTERM", () => void shutdown("SIGTERM"));
 
-void start().catch((error: unknown) => {
+void start().catch(async (error: unknown) => {
   console.error("API startup failed:", error);
+  try {
+    await disconnectDatabase();
+  } catch (disconnectError) {
+    console.error("API startup cleanup failed:", disconnectError);
+  }
   process.exitCode = 1;
 });

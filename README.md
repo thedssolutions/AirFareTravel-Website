@@ -32,9 +32,9 @@ Install dependencies separately in `server`, `client`, and `admin`; there is no 
 
    - Set `MONGODB_URI` to your MongoDB connection string.
    - Replace `JWT_SECRET` with a unique value of at least 32 characters.
-   - Set `ADMIN_SETUP_KEY` to a private value of at least 32 characters.
+   - To manage the admin login from the server environment, set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`, and `ADMIN_PHONE` together. Keep them on the server only. Otherwise, set `ADMIN_SETUP_KEY` for one-time admin creation.
    - Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`.
-   - Add gateway merchant credentials from `server/.env.example` for any providers you will enable. Keep all gateway secrets, `CLOUDINARY_API_SECRET`, `JWT_SECRET`, and `ADMIN_SETUP_KEY` on the server only.
+   - Add gateway merchant credentials from `server/.env.example` for any providers you will enable. Keep all gateway secrets, `CLOUDINARY_API_SECRET`, `JWT_SECRET`, `ADMIN_SETUP_KEY`, and `ADMIN_*` credentials on the server only.
 
 3. Configure both frontend environment files (`client/.env.local` and `admin/.env.local`):
 
@@ -71,7 +71,7 @@ Install dependencies separately in `server`, `client`, and `admin`; there is no 
 
    The API allows the local client and admin origins on ports 3000 and 3001 by default. Update `CORS_ORIGINS` in `server/.env` when using different origins.
 
-6. Create the first admin at `https://air-fare-travel-website-lyoy.vercel.app/setup-admin` using the `ADMIN_SETUP_KEY`. There is no default admin password. Keep the setup key private.
+6. Either configure the four `ADMIN_*` values on the API server (startup creates or synchronizes the configured admin) or create the first admin at `https://air-fare-travel-website-lyoy.vercel.app/setup-admin` using the server-side `ADMIN_SETUP_KEY`.
 
 Restart the relevant app after changing its environment file. Rebuild the Next.js apps after changing public Cloudinary settings used by their configuration.
 
@@ -106,7 +106,7 @@ Run commands from the corresponding app directory:
 ## Production checklist
 
 - Use a hosted MongoDB connection and a unique, secure `JWT_SECRET`.
-- Set a private `ADMIN_SETUP_KEY`; do not expose it to either frontend.
+- Keep admin credentials and `ADMIN_SETUP_KEY` in the API environment only; never expose them to either frontend.
 - Set exact production frontend origins in `CORS_ORIGINS`.
 - Configure `PUBLIC_API_URL`, each app's `NEXT_PUBLIC_API_BASE_URL`, and Cloudinary cloud names for the deployment.
 - Keep Cloudinary API credentials and SMTP credentials only in the API environment.

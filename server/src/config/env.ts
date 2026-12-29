@@ -18,6 +18,25 @@ const envSchema = z.object({
     (value) => value === "" ? undefined : value,
     z.string().min(32).optional(),
   ),
+  ADMIN_EMAIL: z.preprocess(
+    (value) => value === "" ? undefined : value,
+    z.string().trim().email().max(254).transform((email) => email.toLowerCase()).optional(),
+  ),
+  ADMIN_PASSWORD: z.preprocess(
+    (value) => value === "" ? undefined : value,
+    z.string().min(8).max(72).refine(
+      (password) => Buffer.byteLength(password, "utf8") <= 72,
+      "Admin password must not exceed 72 UTF-8 bytes.",
+    ).optional(),
+  ),
+  ADMIN_NAME: z.preprocess(
+    (value) => value === "" ? undefined : value,
+    z.string().trim().min(2).max(100).optional(),
+  ),
+  ADMIN_PHONE: z.preprocess(
+    (value) => value === "" ? undefined : value,
+    z.string().trim().min(7).max(30).regex(/^[+\d][\d\s()\-+.]*$/).optional(),
+  ),
   PASSWORD_RESET_URL: z.string().url().default("https://airfaretravelinfo.com/my-account/reset-password"),
   SMTP_HOST: z.preprocess((value) => value === "" ? undefined : value, z.string().optional()),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
@@ -46,6 +65,20 @@ const envSchema = z.object({
   SABPAISA_AUTH_IV: z.preprocess((value) => value === "" ? undefined : value, z.string().length(16).optional()),
   SABPAISA_ENVIRONMENT: z.enum(["sandbox", "production"]).default("sandbox"),
 }).superRefine((value, context) => {
+  const adminSettings = [
+    value.ADMIN_EMAIL,
+    value.ADMIN_PASSWORD,
+    value.ADMIN_NAME,
+    value.ADMIN_PHONE,
+  ];
+  if (adminSettings.some(Boolean) && adminSettings.some((setting) => !setting)) {
+    context.addIssue({
+      code: "custom",
+      message: "Configure ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME, and ADMIN_PHONE together.",
+      path: ["ADMIN_EMAIL"],
+    });
+  }
+
   const cloudinarySettings = [
     value.CLOUDINARY_CLOUD_NAME,
     value.CLOUDINARY_API_KEY,

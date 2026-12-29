@@ -29,8 +29,11 @@ npm run dev
 Open <https://air-fare-travel-website-lyoy.vercel.app>. Start the API and MongoDB separately; see
 [`../server/README.md`](../server/README.md) for API setup and secure first-admin creation.
 Add `https://air-fare-travel-website-lyoy.vercel.app` to the server's `CORS_ORIGINS` when overriding its defaults.
-For the first account, choose **Set up the first admin** on the sign-in page and enter the
-private `ADMIN_SETUP_KEY` configured on the API. This one-time setup is disabled once an admin exists.
+For the first account, either configure `ADMIN_EMAIL`, `ADMIN_PASSWORD`,
+`ADMIN_NAME`, and `ADMIN_PHONE` on the API server so startup creates or
+synchronizes the admin account, or choose **Set up the first admin** and enter
+the API's private `ADMIN_SETUP_KEY`. Never put admin credentials or setup keys
+in this frontend's `.env` file.
 
 Use `npm ci` rather than `npm install` on a fresh copy, so the versions in `package-lock.json` are used.
 

@@ -16,9 +16,11 @@ issue a ticket.
 
 1. Install Node.js 20 or newer and start MongoDB locally, or prepare a MongoDB
    Atlas connection string.
-2. Create `server/.env` from `.env.example`. Set `MONGODB_URI`, a unique
-   `JWT_SECRET` (at least 32 characters), and a private `ADMIN_SETUP_KEY` (at
-   least 32 characters). Configure SMTP to enable password reset emails.
+2. Create `server/.env` from `.env.example`. Set `MONGODB_URI` and a unique
+   `JWT_SECRET` (at least 32 characters). To manage the admin login from the
+   server environment, configure `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`,
+   and `ADMIN_PHONE` together. Keep them out of frontend env files. Configure
+   SMTP to enable password reset emails.
 3. From `server`, run `npm install` and `npm run dev`.
 4. In another terminal, copy `client/.env.example` to `client/.env.local` and
    `admin/.env.example` to `admin/.env.local` if the API endpoint differs from
@@ -83,10 +85,15 @@ The same user fields are used for registration; login requires only `email` and
 password reset takes `{ "token": "...", "password": "a-new-strong-password" }`.
 Password reset requires valid SMTP settings and `PASSWORD_RESET_URL`.
 
-Create the first admin by posting the registration fields to
+When the four `ADMIN_*` values are set, API startup creates the admin account
+if needed and synchronizes its email, name, phone, and password on subsequent
+starts. A changed password revokes that account's existing sessions. The
+password must be 8–72 UTF-8 bytes.
+
+Alternatively, leave those four values empty and create the first admin using
 `/auth/bootstrap-admin` with the `x-admin-setup-key` header set to the
-server-side `ADMIN_SETUP_KEY`. This endpoint is disabled when the key is unset
-and refuses creation after an admin already exists.
+server-side `ADMIN_SETUP_KEY`. This one-time endpoint is disabled when the key
+is unset and refuses creation after an admin already exists.
 
 ## Enquiries
 
