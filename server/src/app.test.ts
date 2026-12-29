@@ -3,12 +3,23 @@ import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import test from "node:test";
 import { app } from "./app";
-import { authCookieName } from "./middleware/auth";
+import { authCookieName, authCookieOptions } from "./middleware/auth";
 
 test("uses separate auth cookies for customer and admin frontends", () => {
   assert.equal(authCookieName("customer"), "customerAccessToken");
   assert.equal(authCookieName("admin"), "staffAccessToken");
   assert.equal(authCookieName(undefined), "accessToken");
+});
+
+test("uses secure cross-site auth cookies in production", () => {
+  const productionOptions = authCookieOptions(true);
+  assert.equal(productionOptions.sameSite, "none");
+  assert.equal(productionOptions.secure, true);
+  assert.equal(productionOptions.httpOnly, true);
+
+  const localOptions = authCookieOptions(false);
+  assert.equal(localOptions.sameSite, "lax");
+  assert.equal(localOptions.secure, false);
 });
 
 test("POST /api/v1/enquiries returns a structured 400 for invalid input", async () => {

@@ -58,6 +58,8 @@ Register and login return a short-lived access token and set an HttpOnly
 `accessToken` cookie. Mobile clients should send the returned token as
 `Authorization: Bearer <accessToken>`. Customer registration always creates a
 customer role; it cannot assign admin privileges.
+In production, auth cookies use `SameSite=None; Secure` so credentialed requests
+from the separately hosted admin/customer frontends can send them.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |

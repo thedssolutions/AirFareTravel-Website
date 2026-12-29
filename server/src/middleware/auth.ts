@@ -17,6 +17,15 @@ export function authCookieName(clientType: string | undefined): string {
   return "accessToken";
 }
 
+export function authCookieOptions(isProduction = env.NODE_ENV === "production") {
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" as const : "lax" as const,
+    path: "/",
+  };
+}
+
 export function readToken(req: Parameters<RequestHandler>[0]): string | undefined {
   const authorization = req.header("authorization");
   if (authorization?.startsWith("Bearer ")) return authorization.slice(7);
@@ -27,12 +36,7 @@ export function clearAuthCookie(
   res: Parameters<RequestHandler>[1],
   req: Parameters<RequestHandler>[0],
 ): void {
-  const options = {
-    httpOnly: true,
-    secure: env.NODE_ENV === "production",
-    sameSite: "lax" as const,
-    path: "/",
-  };
+  const options = authCookieOptions();
   res.clearCookie(authCookieName(req.header("x-client-type")), options);
   res.clearCookie("accessToken", options);
 }
@@ -212,16 +216,8 @@ export function setAuthCookie(
   role: UserRole,
 ): void {
   res.cookie(role === "customer" ? "customerAccessToken" : "staffAccessToken", token, {
-    httpOnly: true,
-    secure: env.NODE_ENV === "production",
-    sameSite: "lax",
+    ...authCookieOptions(),
     maxAge: env.JWT_TTL_SECONDS * 1000,
-    path: "/",
   });
-  res.clearCookie("accessToken", {
-    httpOnly: true,
-    secure: env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-  });
+  res.clearCookie("accessToken", authCookieOptions());
 }
