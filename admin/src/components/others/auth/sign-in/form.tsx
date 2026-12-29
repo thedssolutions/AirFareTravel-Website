@@ -63,6 +63,7 @@ export default function SignInFormFields() {
         <Input
           {...register("email")}
           type="email"
+          autoComplete="username"
           placeholder="info@gmail.com"
           aria-invalid={errors.email ? "true" : undefined}
         />
@@ -77,6 +78,7 @@ export default function SignInFormFields() {
           <InputGroupInput
             {...register("password")}
             type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
             placeholder="Enter your password"
             aria-invalid={errors.password ? "true" : undefined}
           />
