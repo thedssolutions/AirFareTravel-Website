@@ -9,7 +9,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { EyeCloseIcon, EyeIcon } from "@/icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -98,14 +98,16 @@ export default function SignInFormFields() {
         <FieldError errors={[errors.password]} />
       </Field>
 
+      {/*
       <div className="flex justify-end">
-        <Link
-          href="/reset-password"
+        <a
+          href="https://airfaretravelinfo.com/my-account/lost-password"
           className="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400"
         >
           Forgot password?
-        </Link>
+        </a>
       </div>
+      */}
 
       <div>
         {submitError && <p role="alert" className="mb-4 text-sm text-red-600 dark:text-red-400">{submitError}</p>}
