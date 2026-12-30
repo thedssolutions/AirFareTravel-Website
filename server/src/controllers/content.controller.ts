@@ -2,7 +2,11 @@ import type { RequestHandler } from "express";
 import { ContentRevision } from "../models/ContentRevision";
 import { SiteContent } from "../models/SiteContent";
 import { AppError } from "../utils/app-error";
-import { contentKeySchema, saveContentSchema } from "../validators/content.validators";
+import {
+  contentKeySchema,
+  saveContentCardImageSchema,
+  saveContentSchema,
+} from "../validators/content.validators";
 
 function parseKey(value: string): string {
   const parsed = contentKeySchema.safeParse(value);
@@ -58,6 +62,56 @@ export const saveAdminContent: RequestHandler = async (req, res) => {
     summary: `${input.status === "PUBLISHED" ? "Published" : "Saved draft"} ${key}`,
     createdBy: req.auth.userId,
     data: input.value,
+  });
+  res.json({
+    ok: true,
+    data: { item: { key: item.key, value: item.value, status: item.status, updatedAt: item.updatedAt } },
+  });
+};
+
+export const saveAdminContentCardImage: RequestHandler = async (req, res) => {
+  if (!req.auth) throw new AppError(401, "AUTHENTICATION_REQUIRED", "Sign in to continue.");
+  const key = parseKey(String(req.params.key));
+  if (!key.startsWith("page:")) {
+    throw new AppError(400, "INVALID_CONTENT_KEY", "Card images can only be saved on managed pages.");
+  }
+  const input = saveContentCardImageSchema.parse(req.body);
+  const item = await SiteContent.findOneAndUpdate(
+    {
+      key,
+      "value.sections": {
+        $elemMatch: {
+          id: input.sectionId,
+          cards: {
+            $elemMatch: { id: input.cardId },
+          },
+        },
+      },
+    },
+    {
+      $set: {
+        "value.sections.$[section].cards.$[card].imageUrl": input.imageUrl,
+        updatedBy: req.auth.userId,
+      },
+    },
+    {
+      new: true,
+      runValidators: true,
+      arrayFilters: [
+        { "section.id": input.sectionId },
+        { "card.id": input.cardId },
+      ],
+    },
+  );
+  if (!item) {
+    throw new AppError(404, "CONTENT_CARD_NOT_FOUND", "This page card was not found.");
+  }
+  await ContentRevision.create({
+    entityType: "site-content",
+    entityId: key,
+    summary: `Updated card image on ${key}`,
+    createdBy: req.auth.userId,
+    data: item.value,
   });
   res.json({
     ok: true,

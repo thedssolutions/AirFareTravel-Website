@@ -25,7 +25,9 @@ export async function uploadImage(buffer: Buffer, publicId: string) {
       { folder: "airfare-travel/media", public_id: publicId, resource_type: "image", overwrite: false },
       (error, result) => {
         if (error) {
-          reject(new AppError(502, "CLOUDINARY_UPLOAD_FAILED", "Cloudinary could not store this image."));
+          console.error("Cloudinary image upload failed.", error);
+          const reason = env.NODE_ENV === "production" ? "" : ` ${error.message}`;
+          reject(new AppError(502, "CLOUDINARY_UPLOAD_FAILED", `Cloudinary could not store this image.${reason}`));
           return;
         }
         if (!result?.public_id || !result.secure_url) {

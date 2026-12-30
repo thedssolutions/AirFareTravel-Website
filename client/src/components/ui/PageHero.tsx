@@ -66,10 +66,10 @@ export default function PageHero({
   const renderText = (overImage: boolean) => {
     if (heroVariant === "flight") {
       return (
-        <div className="reveal relative mx-auto w-full max-w-[680px] text-center sm:max-w-[620px] xl:max-w-[680px]">
+        <h1 className="reveal relative mx-auto w-full max-w-[680px] text-center sm:max-w-[620px] xl:max-w-[680px]">
           <div className="relative mx-auto w-full mt-8 -rotate-5">
             <div className="relative z-10 mx-auto flex h-14 w-[88%] items-center justify-center rounded-[999px] border-[2px] border-white/30 bg-[#123d87] px-5 py-2 text-[clamp(1.45rem,3vw,2.55rem)] font-black leading-none tracking-[-0.035em] text-white shadow-[0_7px_0_rgba(8,47,99,.12)] sm:h-16 sm:w-[78%] sm:px-8 xl:h-[68px] xl:w-[52%]">
-              <span className="mr-2 sm:mr-3">#</span>
+              <span aria-hidden="true" className="mr-2 sm:mr-3">#</span>
               <span>Flight Tickets</span>
             </div>
             <span aria-hidden="true" className="absolute right-[14%] top-[-1.05rem] h-9 w-2.5 rotate-[35deg] rounded-full bg-amber-400 sm:right-[16%] sm:h-11 sm:w-3 xl:right-[20%]" />
@@ -83,7 +83,7 @@ export default function PageHero({
               {subtitle}
             </p>
           )}
-        </div>
+        </h1>
       );
     }
     const tone = overImage ? textTone : "dark";
@@ -120,7 +120,6 @@ export default function PageHero({
 
   return (
     <section className={`relative ${backgroundImage ? "" : "bg-gradient-to-br from-brand-dark via-brand to-sky-400 text-white xl:-mt-[144px] xl:pt-[144px]"}`}>
-      {heroVariant === "flight" && <h1 className="sr-only">{title}</h1>}
       {backgroundImage ? (
         <>
           <div className="xl:hidden">

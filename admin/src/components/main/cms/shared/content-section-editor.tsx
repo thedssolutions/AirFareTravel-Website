@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -16,10 +17,19 @@ interface ContentSectionEditorProps {
   showCards?: boolean;
   /** Show the button list. */
   showButtons?: boolean;
+  onSaveCardImage?: (sectionId: string, cardId: string, imageUrl: string) => Promise<void>;
 }
 
 /** Generic editor for any content block: headings, text, images, buttons and repeated cards. */
-export default function ContentSectionEditor({ section, onChange, showCards = true, showButtons = true }: ContentSectionEditorProps) {
+export default function ContentSectionEditor({
+  section,
+  onChange,
+  showCards = true,
+  showButtons = true,
+  onSaveCardImage,
+}: ContentSectionEditorProps) {
+  const [savingCardId, setSavingCardId] = useState<string | null>(null);
+  const [cardSaveMessage, setCardSaveMessage] = useState<{ cardId: string; text: string; error: boolean } | null>(null);
   const patch = (changes: Partial<ContentSection>) => onChange({ ...section, ...changes });
 
   const updateButton = (index: number, changes: Partial<ContentButton>) =>
@@ -27,6 +37,24 @@ export default function ContentSectionEditor({ section, onChange, showCards = tr
 
   const updateCard = (id: string, changes: Partial<ContentCard>) =>
     patch({ cards: section.cards.map((card) => (card.id === id ? { ...card, ...changes } : card)) });
+
+  const saveCardImage = async (card: ContentCard) => {
+    if (!onSaveCardImage || !card.imageUrl) return;
+    setSavingCardId(card.id);
+    setCardSaveMessage(null);
+    try {
+      await onSaveCardImage(section.id, card.id, card.imageUrl);
+      setCardSaveMessage({ cardId: card.id, text: "Card image saved.", error: false });
+    } catch (error) {
+      setCardSaveMessage({
+        cardId: card.id,
+        text: error instanceof Error ? error.message : "Could not save this card image.",
+        error: true,
+      });
+    } finally {
+      setSavingCardId(null);
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -94,8 +122,28 @@ export default function ContentSectionEditor({ section, onChange, showCards = tr
                 <ImageUploadField
                   label="Card image"
                   value={card.imageUrl}
-                  onChange={(imageUrl) => updateCard(card.id, { imageUrl })}
+                  onChange={(imageUrl) => {
+                    updateCard(card.id, { imageUrl });
+                    setCardSaveMessage(null);
+                  }}
                 />
+                {onSaveCardImage && (
+                  <div className="mt-3 space-y-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={!card.imageUrl || savingCardId !== null}
+                      onClick={() => void saveCardImage(card)}
+                    >
+                      {savingCardId === card.id ? "Saving image…" : "Save card image"}
+                    </Button>
+                    {cardSaveMessage?.cardId === card.id && (
+                      <p role={cardSaveMessage.error ? "alert" : "status"} className={`text-xs ${cardSaveMessage.error ? "text-red-600" : "text-green-600"}`}>
+                        {cardSaveMessage.text}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
               <div className="md:col-span-2">
                 <Button variant="ghost" size="sm" className="text-red-500" onClick={() => patch({ cards: section.cards.filter((c) => c.id !== card.id) })}>

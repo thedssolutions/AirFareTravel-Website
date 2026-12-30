@@ -17,6 +17,7 @@ import {
   getAdminContent,
   listAdminContent,
   listContentRevisions,
+  saveAdminContentCardImage,
   saveAdminContent,
 } from "../controllers/content.controller";
 import { adminBlogRouter } from "./blog.routes";
@@ -35,6 +36,7 @@ adminRouter.get("/customers/:id", requirePermission("customerAccounts"), authRat
 adminRouter.use("/blogs", requirePermission("websiteCms"), authRateLimit, adminBlogRouter);
 adminRouter.use("/media", requirePermission("websiteCms"), adminMediaRouter);
 adminRouter.get("/content", requirePermission("websiteCms"), listAdminContent);
+adminRouter.patch("/content/:key/card-image", requirePermission("websiteCms"), saveAdminContentCardImage);
 adminRouter.get("/content/:key", requirePermission("websiteCms"), getAdminContent);
 adminRouter.put("/content/:key", requirePermission("websiteCms"), saveAdminContent);
 adminRouter.get("/content/:key/revisions", requirePermission("websiteCms"), listContentRevisions);

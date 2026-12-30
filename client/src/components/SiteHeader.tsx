@@ -63,12 +63,12 @@ function flagImageUrl(code: string) {
 
 function Flag({ code, emoji, className = "size-6" }: { code?: string; emoji: string; className?: string }) {
   return (
-    <span className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden ${className}`} aria-hidden="true">
-      <span>{emoji}</span>
+    <span className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden ${className}`}>
+      <span aria-hidden="true">{emoji}</span>
       {code && (
         <img
           src={flagImageUrl(code)}
-          alt={`${code ?? "Country"} flag`}
+          alt={`${code} flag`}
           className="absolute inset-0 size-full object-contain"
           onError={(event) => { event.currentTarget.style.display = "none"; }}
         />

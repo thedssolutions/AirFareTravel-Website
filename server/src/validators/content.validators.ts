@@ -8,6 +8,12 @@ export const saveContentSchema = z.object({
   status: z.enum(["DRAFT", "PUBLISHED"]),
 }).strict();
 
+export const saveContentCardImageSchema = z.object({
+  sectionId: z.string().trim().min(1).max(100),
+  cardId: z.string().trim().min(1).max(100),
+  imageUrl: z.string().trim().url().max(2000).refine((value) => /^https?:\/\//i.test(value)),
+}).strict();
+
 export const blogStatusSchema = z.enum(["DRAFT", "PUBLISHED"]);
 export const blogVisibilitySchema = z.enum(["VISIBLE", "HIDDEN"]);
 export const blogCategorySchema = z.enum([

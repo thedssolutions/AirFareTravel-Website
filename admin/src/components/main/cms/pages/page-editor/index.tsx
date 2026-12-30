@@ -14,7 +14,7 @@ import { findPageDefinition } from "@/lib/domain/page-registry";
 import type { ContentSection, ManagedPage, PublishStatus } from "@/lib/domain/types";
 import { publicUrl } from "@/lib/site";
 import { createLocalId } from "@/lib/ids";
-import { getPage, savePage } from "@/services/admin/cms";
+import { getPage, savePage, savePageCardImage } from "@/services/admin/cms";
 import ImageUploadField from "../../shared/image-upload-field";
 import ContentSectionEditor from "../../shared/content-section-editor";
 import PublishBar from "../../shared/publish-bar";
@@ -143,7 +143,12 @@ export default function PageEditor({ pageKey }: PageEditorProps) {
       )}
 
       {definition.kind === "TRAVEL" && (
-        <SettingsCard title="Content sections" desc="Add, reorder, duplicate or hide sections.">
+        <SettingsCard
+          title="Content sections"
+          desc={page.key === "cheap-hotel-deals"
+            ? "Add, reorder, duplicate or hide sections. Upload and save each destination card image separately."
+            : "Add, reorder, duplicate or hide sections."}
+        >
           <ReorderList
             items={page.sections}
             onChange={(sections) => patch({ sections })}
@@ -173,6 +178,9 @@ export default function PageEditor({ pageKey }: PageEditorProps) {
                   section={section}
                   onChange={(next) => updateSection(section.id, next)}
                   showCards={["CARDS", "DESTINATIONS", "ROUTES", "FAQ"].includes(section.type)}
+                  onSaveCardImage={page.key === "cheap-hotel-deals"
+                    ? (sectionId, cardId, imageUrl) => savePageCardImage(page.key, sectionId, cardId, imageUrl)
+                    : undefined}
                 />
               </div>
             )}

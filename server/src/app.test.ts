@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import test from "node:test";
 import { app } from "./app";
 import { authCookieName, authCookieOptions } from "./middleware/auth";
+import { MediaAsset } from "./models/MediaAsset";
 
 test("uses separate auth cookies for customer and admin frontends", () => {
   assert.equal(authCookieName("customer"), "customerAccessToken");
@@ -20,6 +21,17 @@ test("uses secure cross-site auth cookies in production", () => {
   const localOptions = authCookieOptions(false);
   assert.equal(localOptions.sameSite, "lax");
   assert.equal(localOptions.secure, false);
+});
+
+test("media asset optional unique indexes exclude null values", () => {
+  const indexes = MediaAsset.schema.indexes();
+  const fileNameIndex = indexes.find(([keys]) => keys.fileName === 1);
+  const cloudinaryIndex = indexes.find(([keys]) => keys.cloudinaryPublicId === 1);
+
+  assert.ok(fileNameIndex?.[1].unique);
+  assert.deepEqual(fileNameIndex?.[1].partialFilterExpression, { fileName: { $type: "string" } });
+  assert.ok(cloudinaryIndex?.[1].unique);
+  assert.deepEqual(cloudinaryIndex?.[1].partialFilterExpression, { cloudinaryPublicId: { $type: "string" } });
 });
 
 test("POST /api/v1/enquiries returns a structured 400 for invalid input", async () => {
@@ -110,9 +122,22 @@ test("protects admin operations, CMS, blog, and media endpoints", async () => {
     const responses = await Promise.all(paths.map((path) =>
       fetch(`http://127.0.0.1:${address.port}${path}`),
     ));
+    const cardImageResponse = await fetch(
+      `http://127.0.0.1:${address.port}/api/v1/admin/content/page%3Acheap-hotel-deals/card-image`,
+      {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          sectionId: "hotel-destinations",
+          cardId: "singapore",
+          imageUrl: "https://res.cloudinary.com/example/image/upload/singapore.jpg",
+        }),
+      },
+    );
 
     assert.equal(responses.length, paths.length);
     assert.ok(responses.every((response) => response.status === 401));
+    assert.equal(cardImageResponse.status, 401);
   } finally {
     await new Promise<void>((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));

@@ -132,6 +132,18 @@ export async function savePage(page: ManagedPage, status: PublishStatus): Promis
   await saveContent(`page:${page.key}`, { ...cloneSeed(page), status }, status);
 }
 
+export async function savePageCardImage(
+  pageKey: string,
+  sectionId: string,
+  cardId: string,
+  imageUrl: string,
+): Promise<void> {
+  await apiRequest(`/admin/content/${encodeURIComponent(`page:${pageKey}`)}/card-image`, {
+    method: "PATCH",
+    body: JSON.stringify({ sectionId, cardId, imageUrl }),
+  });
+}
+
 export async function listRevisions(entityId: string): Promise<ContentRevision[]> {
   const key = entityId.startsWith("page:") ? entityId : `page:${entityId}`;
   try {

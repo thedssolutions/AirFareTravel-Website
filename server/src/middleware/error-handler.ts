@@ -63,7 +63,11 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     ok: false,
     error: {
       code: "INTERNAL_SERVER_ERROR",
-      message: env.NODE_ENV === "production" ? "An unexpected error occurred." : "An unexpected server error occurred.",
+      message: env.NODE_ENV === "production"
+        ? "An unexpected error occurred."
+        : error instanceof Error
+          ? error.message
+          : "An unexpected server error occurred.",
     },
   });
 };
