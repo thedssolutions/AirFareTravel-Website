@@ -15,6 +15,7 @@ import type { ContentSection, ManagedPage, PublishStatus } from "@/lib/domain/ty
 import { publicUrl } from "@/lib/site";
 import { createLocalId } from "@/lib/ids";
 import { getPage, savePage } from "@/services/admin/cms";
+import ImageUploadField from "../../shared/image-upload-field";
 import ContentSectionEditor from "../../shared/content-section-editor";
 import PublishBar from "../../shared/publish-bar";
 import SectionPreviewDialog from "../../shared/section-preview-dialog";
@@ -98,9 +99,14 @@ export default function PageEditor({ pageKey }: PageEditorProps) {
           </Field>
           <Field>
             <FieldLabel>URL slug</FieldLabel>
-            <Input value={page.slug} onChange={(e) => patch({ slug: e.target.value.replace(/\s+/g, "-").toLowerCase() })} />
+            <Input
+              value={page.slug}
+              readOnly={definition.slugEditable === false}
+              onChange={(e) => patch({ slug: e.target.value.replace(/\s+/g, "-").toLowerCase() })}
+            />
             <FieldDescription>
-              Live address: {publicUrl(`/${page.slug}`)}. Default for this page: {definition.publicPath}
+              Live address: {publicUrl(definition.publicPath)}.
+              {definition.slugEditable === false ? " This page uses a fixed website route." : ` Default for this page: ${definition.publicPath}`}
             </FieldDescription>
           </Field>
           <Field className="md:col-span-2">
@@ -120,10 +126,13 @@ export default function PageEditor({ pageKey }: PageEditorProps) {
             <FieldLabel>Banner subtitle</FieldLabel>
             <Input value={page.bannerSubtitle} onChange={(e) => patch({ bannerSubtitle: e.target.value })} />
           </Field>
-          <Field className="md:col-span-2">
-            <FieldLabel>Banner image URL</FieldLabel>
-            <Input value={page.bannerImageUrl} placeholder="https://…" onChange={(e) => patch({ bannerImageUrl: e.target.value })} />
-          </Field>
+          <div className="md:col-span-2">
+            <ImageUploadField
+              label="Banner image"
+              value={page.bannerImageUrl}
+              onChange={(bannerImageUrl) => patch({ bannerImageUrl })}
+            />
+          </div>
         </div>
       </SettingsCard>
 
@@ -160,7 +169,11 @@ export default function PageEditor({ pageKey }: PageEditorProps) {
                     Remove section
                   </Button>
                 </div>
-                <ContentSectionEditor section={section} onChange={(next) => updateSection(section.id, next)} showCards={section.type === "CARDS"} />
+                <ContentSectionEditor
+                  section={section}
+                  onChange={(next) => updateSection(section.id, next)}
+                  showCards={["CARDS", "DESTINATIONS", "ROUTES", "FAQ"].includes(section.type)}
+                />
               </div>
             )}
           />
@@ -187,10 +200,11 @@ export default function PageEditor({ pageKey }: PageEditorProps) {
             <FieldLabel>SEO title ({page.seoTitle.length}/60)</FieldLabel>
             <Input value={page.seoTitle} onChange={(e) => patch({ seoTitle: e.target.value })} />
           </Field>
-          <Field>
-            <FieldLabel>Open Graph image URL</FieldLabel>
-            <Input value={page.ogImageUrl} placeholder="https://…" onChange={(e) => patch({ ogImageUrl: e.target.value })} />
-          </Field>
+          <ImageUploadField
+            label="Open Graph image"
+            value={page.ogImageUrl}
+            onChange={(ogImageUrl) => patch({ ogImageUrl })}
+          />
           <Field className="md:col-span-2">
             <FieldLabel>SEO description ({page.seoDescription.length}/160)</FieldLabel>
             <Textarea rows={2} value={page.seoDescription} onChange={(e) => patch({ seoDescription: e.target.value })} />

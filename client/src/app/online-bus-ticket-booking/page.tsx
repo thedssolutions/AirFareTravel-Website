@@ -5,11 +5,43 @@ import SearchCard from "@/components/ui/SearchCard";
 import SectionHeading from "@/components/ui/SectionHeading";
 import CTASection from "@/components/ui/CTASection";
 import { BUS_ROUTES } from "@/lib/content";
+import { getPublishedPage } from "@/lib/public-content";
 import { pageMeta } from "@/lib/seo";
+import PublishedPageSections from "@/components/ui/PublishedPageSections";
 
-export const metadata = pageMeta("online bus ticket booking", "Search intercity bus travel across India and get booking assistance from Airfare Travel.", "/online-bus-ticket-booking");
+const DEFAULT_DESCRIPTION = "Search intercity bus travel across India and get booking assistance from Airfare Travel.";
 
-export default function BusPage() {
+export async function generateMetadata() {
+  const page = await getPublishedPage("online-bus-ticket-booking");
+  return pageMeta(
+    page?.seoTitle || "online bus ticket booking",
+    page?.seoDescription || DEFAULT_DESCRIPTION,
+    "/online-bus-ticket-booking",
+  );
+}
+
+export default async function BusPage() {
+  const managedPage = await getPublishedPage("online-bus-ticket-booking");
+  if (managedPage) {
+    return (
+      <>
+        <PageHero
+          eyebrow="Bus"
+          title={managedPage.bannerTitle || managedPage.title}
+          subtitle={managedPage.bannerSubtitle || managedPage.description}
+          crumbs={[{ label: "Bus" }]}
+          backgroundImage={managedPage.bannerImageUrl || "/Bus.png"}
+          textPosition="center"
+          textTone="light"
+          contentWidth="narrow"
+        >
+          <SearchCard><BusSearchForm /></SearchCard>
+        </PageHero>
+        <PublishedPageSections sections={managedPage.sections} />
+      </>
+    );
+  }
+
   return (
     <>
       <PageHero eyebrow="Bus" title="Intercity bus travel" subtitle="Enter your route and date and we will help you with bus options." crumbs={[{ label: "Bus" }]} backgroundImage="/Bus.png" textPosition="center" textTone="light" contentWidth="narrow" singleLineTitle>

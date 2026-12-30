@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { createLocalId } from "@/lib/ids";
 import type { TravelPageExtras } from "@/lib/domain/types";
+import ImageUploadField from "../../shared/image-upload-field";
 
 interface TravelExtrasEditorProps {
   extras: TravelPageExtras;
@@ -46,6 +47,13 @@ export default function TravelExtrasEditor({ extras, onChange, featuredLabel }: 
               <Input aria-label="Offer title" value={offer.title} placeholder="Offer title" onChange={(e) => patch({ promotionalOffers: extras.promotionalOffers.map((o) => (o.id === offer.id ? { ...o, title: e.target.value } : o)) })} />
               <Input aria-label="Offer link" value={offer.linkUrl} placeholder="/page or https://…" onChange={(e) => patch({ promotionalOffers: extras.promotionalOffers.map((o) => (o.id === offer.id ? { ...o, linkUrl: e.target.value } : o)) })} />
               <Textarea aria-label="Offer text" rows={2} className="md:col-span-2" value={offer.description} placeholder="Offer text" onChange={(e) => patch({ promotionalOffers: extras.promotionalOffers.map((o) => (o.id === offer.id ? { ...o, description: e.target.value } : o)) })} />
+              <div className="md:col-span-2">
+                <ImageUploadField
+                  label="Offer image"
+                  value={offer.imageUrl}
+                  onChange={(imageUrl) => patch({ promotionalOffers: extras.promotionalOffers.map((o) => (o.id === offer.id ? { ...o, imageUrl } : o)) })}
+                />
+              </div>
               <div className="flex items-center justify-between md:col-span-2">
                 <label className="flex items-center gap-2 text-sm">
                   <Switch className="self-start" checked={offer.enabled} onCheckedChange={(checked) => patch({ promotionalOffers: extras.promotionalOffers.map((o) => (o.id === offer.id ? { ...o, enabled: Boolean(checked) } : o)) })} />
@@ -71,7 +79,11 @@ export default function TravelExtrasEditor({ extras, onChange, featuredLabel }: 
           renderItem={(provider) => (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <Input aria-label="Provider name" value={provider.name} placeholder="Name" onChange={(e) => patch({ providers: extras.providers.map((p) => (p.id === provider.id ? { ...p, name: e.target.value } : p)) })} />
-              <Input aria-label="Provider logo" value={provider.logoUrl} placeholder="Logo URL" onChange={(e) => patch({ providers: extras.providers.map((p) => (p.id === provider.id ? { ...p, logoUrl: e.target.value } : p)) })} />
+              <ImageUploadField
+                label="Provider logo"
+                value={provider.logoUrl}
+                onChange={(logoUrl) => patch({ providers: extras.providers.map((p) => (p.id === provider.id ? { ...p, logoUrl } : p)) })}
+              />
               <Textarea aria-label="Provider description" rows={2} className="md:col-span-2" value={provider.description} placeholder="Description" onChange={(e) => patch({ providers: extras.providers.map((p) => (p.id === provider.id ? { ...p, description: e.target.value } : p)) })} />
               <div className="md:col-span-2">
                 <Button variant="ghost" size="sm" className="text-red-500" onClick={() => patch({ providers: extras.providers.filter((p) => p.id !== provider.id) })}>

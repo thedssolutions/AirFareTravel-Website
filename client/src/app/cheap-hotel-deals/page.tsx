@@ -6,11 +6,41 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import FAQSection from "@/components/ui/FAQSection";
 import CTASection from "@/components/ui/CTASection";
 import { HOTEL_DESTINATIONS, HOTEL_FAQS } from "@/lib/content";
+import { getPublishedPage } from "@/lib/public-content";
 import { pageMeta } from "@/lib/seo";
+import PublishedPageSections from "@/components/ui/PublishedPageSections";
 
-export const metadata = pageMeta("cheap hotel deals", "Find hotels in popular domestic and international destinations. Send your stay details and Airfare Travel will share options.", "/cheap-hotel-deals");
+const DEFAULT_DESCRIPTION = "Find hotels in popular domestic and international destinations. Send your stay details and Airfare Travel will share options.";
 
-export default function HotelsPage() {
+export async function generateMetadata() {
+  const page = await getPublishedPage("cheap-hotel-deals");
+  return pageMeta(
+    page?.seoTitle || "cheap hotel deals",
+    page?.seoDescription || DEFAULT_DESCRIPTION,
+    "/cheap-hotel-deals",
+  );
+}
+
+export default async function HotelsPage() {
+  const managedPage = await getPublishedPage("cheap-hotel-deals");
+  if (managedPage) {
+    return (
+      <>
+        <PageHero
+          eyebrow="Hotels"
+          title={managedPage.bannerTitle || managedPage.title}
+          subtitle={managedPage.bannerSubtitle || managedPage.description}
+          crumbs={[{ label: "Hotels" }]}
+          backgroundImage={managedPage.bannerImageUrl || "/Hotel.png"}
+          textPosition="center"
+        >
+          <SearchCard><HotelSearchForm /></SearchCard>
+        </PageHero>
+        <PublishedPageSections sections={managedPage.sections} />
+      </>
+    );
+  }
+
   return (
     <>
       <PageHero eyebrow="Hotels" title="Find the right stay" subtitle="Share your destination and dates. We reply with hotel options and prices." crumbs={[{ label: "Hotels" }]} backgroundImage="/Hotel.png" textPosition="center">

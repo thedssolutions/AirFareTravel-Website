@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { createLocalId } from "@/lib/ids";
 import type { ContentButton, ContentCard, ContentSection } from "@/lib/domain/types";
+import ImageUploadField from "./image-upload-field";
 
 interface ContentSectionEditorProps {
   section: ContentSection;
@@ -51,14 +52,16 @@ export default function ContentSectionEditor({ section, onChange, showCards = tr
       </Field>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Field>
-          <FieldLabel>Image URL</FieldLabel>
-          <Input value={section.imageUrl} placeholder="https://…" onChange={(e) => patch({ imageUrl: e.target.value })} />
-        </Field>
-        <Field>
-          <FieldLabel>Background image URL</FieldLabel>
-          <Input value={section.backgroundImageUrl} placeholder="https://…" onChange={(e) => patch({ backgroundImageUrl: e.target.value })} />
-        </Field>
+        <ImageUploadField
+          label="Section image"
+          value={section.imageUrl}
+          onChange={(imageUrl) => patch({ imageUrl })}
+        />
+        <ImageUploadField
+          label="Section background image"
+          value={section.backgroundImageUrl}
+          onChange={(backgroundImageUrl) => patch({ backgroundImageUrl })}
+        />
       </div>
 
       {showButtons && (
@@ -87,7 +90,13 @@ export default function ContentSectionEditor({ section, onChange, showCards = tr
               <Input aria-label="Card title" value={card.title} placeholder="Card title" onChange={(e) => updateCard(card.id, { title: e.target.value })} />
               <Input aria-label="Card link" value={card.linkUrl} placeholder="/page or https://…" onChange={(e) => updateCard(card.id, { linkUrl: e.target.value })} />
               <Textarea aria-label="Card text" rows={2} className="md:col-span-2" value={card.description} placeholder="Card text" onChange={(e) => updateCard(card.id, { description: e.target.value })} />
-              <Input aria-label="Card image" className="md:col-span-1" value={card.imageUrl} placeholder="Image URL" onChange={(e) => updateCard(card.id, { imageUrl: e.target.value })} />
+              <div className="md:col-span-2">
+                <ImageUploadField
+                  label="Card image"
+                  value={card.imageUrl}
+                  onChange={(imageUrl) => updateCard(card.id, { imageUrl })}
+                />
+              </div>
               <div className="md:col-span-2">
                 <Button variant="ghost" size="sm" className="text-red-500" onClick={() => patch({ cards: section.cards.filter((c) => c.id !== card.id) })}>
                   Remove card

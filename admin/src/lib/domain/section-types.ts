@@ -20,6 +20,9 @@ export const PAGE_SECTION_TYPES: { value: string; label: string }[] = [
   { value: "TEXT", label: "Text block" },
   { value: "IMAGE_TEXT", label: "Image and text" },
   { value: "CARDS", label: "Cards" },
+  { value: "DESTINATIONS", label: "Destinations" },
+  { value: "ROUTES", label: "Routes" },
+  { value: "FAQ", label: "FAQs" },
   { value: "CTA", label: "Call to action" },
 ];
 

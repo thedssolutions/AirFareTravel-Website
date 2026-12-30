@@ -10,9 +10,13 @@ export interface ManagedPageDefinition {
   defaultSlug: string;
   publicPath: string;
   extras: "FLIGHT" | "BUS" | null;
+  slugEditable?: boolean;
 }
 
 export const MANAGED_PAGE_DEFINITIONS: ManagedPageDefinition[] = [
+  { key: "flight-tickets-booking", title: "Flight tickets booking", group: "Travel", kind: "TRAVEL", defaultSlug: "flight-tickets-booking", publicPath: "/flight-tickets-booking", extras: null, slugEditable: false },
+  { key: "cheap-hotel-deals", title: "Cheap hotel deals", group: "Travel", kind: "TRAVEL", defaultSlug: "cheap-hotel-deals", publicPath: "/cheap-hotel-deals", extras: null, slugEditable: false },
+  { key: "online-bus-ticket-booking", title: "Online bus ticket booking", group: "Travel", kind: "TRAVEL", defaultSlug: "online-bus-ticket-booking", publicPath: "/online-bus-ticket-booking", extras: null, slugEditable: false },
   { key: "flights", title: "Flights", group: "Travel", kind: "TRAVEL", defaultSlug: "flights", publicPath: "/flights", extras: "FLIGHT" },
   { key: "buses", title: "Buses", group: "Travel", kind: "TRAVEL", defaultSlug: "bus", publicPath: "/bus", extras: "BUS" },
   { key: "holidays", title: "Holidays", group: "Travel", kind: "TRAVEL", defaultSlug: "holidays", publicPath: "/holidays/", extras: null },

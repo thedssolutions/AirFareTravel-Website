@@ -7,11 +7,42 @@ import BenefitGrid from "@/components/ui/BenefitGrid";
 import FAQSection from "@/components/ui/FAQSection";
 import CTASection from "@/components/ui/CTASection";
 import { FLIGHT_FAQS, FLIGHT_ROUTES } from "@/lib/content";
+import { getPublishedPage } from "@/lib/public-content";
 import { pageMeta } from "@/lib/seo";
+import PublishedPageSections from "@/components/ui/PublishedPageSections";
 
-export const metadata = pageMeta("flight tickets booking", "Search domestic and international flights and get personalised booking assistance from Airfare Travel's travel experts.", "/flight-tickets-booking");
+const DEFAULT_DESCRIPTION = "Search domestic and international flights and get personalised booking assistance from Airfare Travel's travel experts.";
 
-export default function FlightsPage() {
+export async function generateMetadata() {
+  const page = await getPublishedPage("flight-tickets-booking");
+  return pageMeta(
+    page?.seoTitle || "flight tickets booking",
+    page?.seoDescription || DEFAULT_DESCRIPTION,
+    "/flight-tickets-booking",
+  );
+}
+
+export default async function FlightsPage() {
+  const managedPage = await getPublishedPage("flight-tickets-booking");
+  if (managedPage) {
+    return (
+      <>
+        <PageHero
+          eyebrow="Flights"
+          title={managedPage.bannerTitle || managedPage.title}
+          subtitle={managedPage.bannerSubtitle || managedPage.description}
+          crumbs={[{ label: "Flights" }]}
+          backgroundImage={managedPage.bannerImageUrl || "/global-travel-adventure-collage.png"}
+          textPosition="center"
+          contentWidth="narrow"
+        >
+          <SearchCard><FlightSearchForm /></SearchCard>
+        </PageHero>
+        <PublishedPageSections sections={managedPage.sections} />
+      </>
+    );
+  }
+
   return (
     <>
       <PageHero eyebrow="Flights" title="Flight Tickets Booking" subtitle="Tell us where and when you want to fly and our experts will get back to you with options." crumbs={[{ label: "Flights" }]} backgroundImage="/global-travel-adventure-collage.png" textPosition="center" verticalTextPosition="bottom" contentWidth="narrow" heroVariant="flight">

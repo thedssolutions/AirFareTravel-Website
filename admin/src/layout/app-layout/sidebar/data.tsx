@@ -12,6 +12,7 @@ import {
   UserCircleIcon,
   UsersIcon,
 } from "@/icons";
+import { MANAGED_PAGE_DEFINITIONS } from "@/lib/domain/page-registry";
 import type { NavItem } from "./types";
 
 export const navItems: NavItem[] = [
@@ -58,6 +59,10 @@ export const navItems: NavItem[] = [
       { key: "headerCms", path: "/header" },
       { key: "footerCms", path: "/footer" },
       { key: "websitePages", path: "/pages" },
+      ...MANAGED_PAGE_DEFINITIONS.map((page) => ({
+        key: `page-${page.key}`,
+        path: `/pages/${page.key}`,
+      })),
       { key: "mediaLibrary", path: "/media" },
       { key: "seoManagement", path: "/seo" },
     ],
