@@ -19,7 +19,16 @@ import { TravelStories } from "@/components/TravelStories";
 import ServiceQuickLinks from "@/components/ServiceQuickLinks";
 import PublishedHomepage from "@/components/PublishedHomepage";
 import HomepageContentLayout from "@/components/HomepageContentLayout";
-import { getPublishedContent, listPublishedBlogs, toPublicBlogPost, type PublishedAdsSettings } from "@/lib/public-content";
+import FlightLandingContent from "@/components/FlightLandingContent";
+import {
+  BusLandingContent,
+  CabLandingContent,
+  CruiseLandingContent,
+  HolidayLandingContent,
+  HotelLandingContent,
+  VisaLandingContent,
+} from "@/components/ServiceLandingContent";
+import { getPublishedContent, getPublishedPage, listPublishedBlogs, toPublicBlogPost, type PublishedAdsSettings } from "@/lib/public-content";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
@@ -45,10 +54,13 @@ type HomepageSection = {
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [publishedBlogs, homepage, ads] = await Promise.all([
+  const [publishedBlogs, homepage, ads, flightPage, hotelPage, busPage] = await Promise.all([
     listPublishedBlogs(),
     getPublishedContent<{ sections: HomepageSection[] }>("homepage"),
     getPublishedContent<PublishedAdsSettings>("ads"),
+    getPublishedPage("flight-tickets-booking"),
+    getPublishedPage("cheap-hotel-deals"),
+    getPublishedPage("online-bus-ticket-booking"),
   ]);
   const stories = publishedBlogs?.map(toPublicBlogPost);
   const storyTabs = stories?.length
@@ -65,6 +77,15 @@ export default async function Home() {
         })),
       }]
     : undefined;
+  const mobileServiceContent = {
+    flights: <FlightLandingContent page={flightPage} />,
+    hotels: <HotelLandingContent page={hotelPage} />,
+    holidays: <HolidayLandingContent />,
+    bus: <BusLandingContent page={busPage} />,
+    cruise: <CruiseLandingContent />,
+    cabs: <CabLandingContent />,
+    visa: <VisaLandingContent />,
+  };
   return (
     <>
       {/* <PaperPlaneAnimation /> */}
@@ -73,7 +94,7 @@ export default async function Home() {
       ) : (
       <main>
       {/* <SiteHeader /> */}
-      <HeroBanner />
+      <HeroBanner mobileServiceContent={mobileServiceContent} />
       <HomepageContentLayout ads={ads}>
         <ServiceQuickLinks />
         <PopularDestinations />

@@ -60,7 +60,7 @@ const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12";
 const FLIGHT_GRID = "grid grid-cols-2 gap-3 lg:grid-cols-12";
 
 function FlightsFields({ today }: { today?: string }) {
-  const [trip, setTrip] = useState<"oneway" | "round" | "multi">("round");
+  const [trip, setTrip] = useState<"oneway" | "round" | "multi">("oneway");
   const [legs, setLegs] = useState([
     { from: "", to: "", date: "" },
     { from: "", to: "", date: "" },
@@ -384,9 +384,11 @@ type Status = "idle" | "sending" | "sent" | "error";
 
 export function HeroBanner({
   onSubmit = submitEnquiry,
+  mobileServiceContent,
 }: {
   /** override to send the enquiry somewhere else */
   onSubmit?: (payload: EnquiryPayload) => Promise<void>;
+  mobileServiceContent?: Partial<Record<string, ReactNode>>;
 }) {
   const base = useId();
   const { value: service, onChange, interacted } = useTabs("flights");
@@ -507,7 +509,7 @@ export function HeroBanner({
                 <ArrowLeft className="size-6" aria-hidden="true" />
               </button>
               <div className="min-w-0">
-                <h2 className="text-lg font-bold leading-tight text-ink">
+                <h2 className="whitespace-nowrap text-[clamp(0.7rem,3.8vw,0.875rem)] font-bold leading-tight text-ink">
                   {service === "flights" ? "Book Domestic & International Flights" : service === "hotels" ? "Hotels & Homestays" : `${activeService?.label} enquiry`}
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
@@ -576,6 +578,9 @@ export function HeroBanner({
               {status === "error" && "Sorry, we couldn't send your enquiry. Please try again."}
             </p>
           </form>
+          {mobileFormOpen && mobileServiceContent?.[service] && (
+            <div className="lg:hidden">{mobileServiceContent[service]}</div>
+          )}
           </div>
         </div>
       </div>

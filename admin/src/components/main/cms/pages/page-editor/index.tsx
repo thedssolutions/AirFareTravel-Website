@@ -147,6 +147,8 @@ export default function PageEditor({ pageKey }: PageEditorProps) {
           title="Content sections"
           desc={page.key === "cheap-hotel-deals"
             ? "Add, reorder, duplicate or hide sections. Upload and save each destination card image separately."
+            : page.key === "flight-tickets-booking"
+              ? "Upload a photo in each route card's Card image field, then publish the page to show it on the website."
             : "Add, reorder, duplicate or hide sections."}
         >
           <ReorderList

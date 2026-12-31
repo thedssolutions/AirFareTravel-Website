@@ -32,7 +32,7 @@ function Counter({ label, hint, value, min, max, onChange }: { label: string; hi
 export default function FlightSearchForm() {
   const uid = useId();
   const listId = `${uid}-airports`;
-  const [trip, setTrip] = useState<Trip>("round");
+  const [trip, setTrip] = useState<Trip>("oneway");
   const [legs, setLegs] = useState<Leg[]>([emptyLeg()]);
   const [multi, setMulti] = useState<Leg[]>([emptyLeg(), emptyLeg()]);
   const [returnDate, setReturnDate] = useState("");

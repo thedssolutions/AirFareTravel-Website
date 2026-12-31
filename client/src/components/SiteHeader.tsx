@@ -203,6 +203,7 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
   const pathname = usePathname();
   const router = useRouter();
   const panelId = useId();
+  const previousPathname = useRef(pathname);
 
   const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -251,13 +252,31 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
   const currencyRef = useRef<HTMLDivElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
-  // Close menus after navigation
+  // Close menus after navigation.
   useEffect(() => {
     setOpen(false);
     setMoreOpen(false);
     setCurrencyOpen(false);
     setProfileMenuOpen(false);
     setMobileCurrencyOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (previousPathname.current === pathname) return;
+    previousPathname.current = pathname;
+    if (window.location.hash) return;
+
+    const resetScroll = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+    const frame = window.requestAnimationFrame(resetScroll);
+    const timeout = window.setTimeout(resetScroll, 100);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timeout);
+    };
   }, [pathname]);
 
   useEffect(() => {
