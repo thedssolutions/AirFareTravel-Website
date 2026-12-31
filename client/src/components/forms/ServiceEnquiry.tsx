@@ -1,17 +1,27 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { SERVICES } from "@/lib/data";
 import EnquiryForm from "./EnquiryForm";
+import { decodeQueryValue } from "@/lib/url-query";
 
 const SERVICE_OPTIONS = ["Flights", "Hotels", "Visa", "Holidays", "Cruise", "Bus", "Cabs", ...SERVICES.map((s) => s.label), "Other"];
 
 function Inner() {
   const sp = useSearchParams();
-  const service = sp.get("service") ?? "";
+  const [fragmentParams, setFragmentParams] = useState<URLSearchParams | null>(null);
+
+  useEffect(() => {
+    const readFragment = () => setFragmentParams(new URLSearchParams(window.location.hash.slice(1)));
+    readFragment();
+    window.addEventListener("hashchange", readFragment);
+    return () => window.removeEventListener("hashchange", readFragment);
+  }, []);
+
+  const service = decodeQueryValue(fragmentParams?.get("service") ?? sp.get("service"));
   const selected = SERVICE_OPTIONS.includes(service) ? service : undefined;
-  const destination = sp.get("destination") ?? undefined;
+  const destination = decodeQueryValue(fragmentParams?.get("destination") ?? sp.get("destination")) || undefined;
   return (
     <EnquiryForm
       key={`${selected}-${destination}`}

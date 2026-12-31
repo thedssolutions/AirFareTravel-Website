@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { routeTabs, type RouteTab } from "@/data/home-content";
 import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
+import { buildFragmentUrl } from "@/lib/url-query";
 import { SectionShell } from "./SectionShell";
 import { SectionTabs, TabPanel, useTabs } from "./SectionTabs";
 
@@ -29,7 +30,7 @@ export function TrendingRoutes({ tabs = routeTabs }: { tabs?: RouteTab[] }) {
           {active.items.map((r) => (
             <li key={`${r.from}-${r.to}`}>
               <Link
-                href={`/get-a-quote?from=${encodeURIComponent(r.from)}&to=${encodeURIComponent(r.to)}`}
+                href={buildFragmentUrl("/get-a-quote", { from: r.from, to: r.to })}
                 className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-brand hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
                 <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl">

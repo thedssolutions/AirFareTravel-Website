@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Bus, Hotel, Plane, Ship, X } from "lucide-react";
 import type { PublishedAdsSettings } from "@/lib/public-content";
 import { isSafePublicUrl } from "@/lib/public-url";
+import { normalizeParameterLink } from "@/lib/url-query";
 import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 
 type TravelAdCategory = PublishedAdsSettings["items"][number]["category"];
@@ -117,7 +118,7 @@ export default function TravelOffersAds({
             </div>
             {showButton && (
               <Link
-                href={activeAd.linkUrl}
+                href={normalizeParameterLink(activeAd.linkUrl)}
                 className="flex min-h-8 shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1 text-[10px] font-bold text-[#102f67] shadow-md transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <span className="max-w-24 truncate">{activeAd.buttonLabel || "Explore offer"}</span>
@@ -212,7 +213,7 @@ export default function TravelOffersAds({
             <p className={`mt-1 text-slate-600 ${placement === "sidebar" ? "travel-offers-description line-clamp-2 text-xs leading-4 lg:text-sm lg:leading-5" : "text-sm leading-6 mt-2"}`}>{activeAd.description}</p>
             {showButton && (
               <Link
-                href={activeAd.linkUrl}
+                href={normalizeParameterLink(activeAd.linkUrl)}
                 className={`group flex min-w-0 items-center justify-between gap-2 rounded-xl bg-gradient-to-r from-[#102f67] to-brand font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${placement === "sidebar" ? "travel-offers-cta mt-1 min-h-8 px-3 py-1 text-xs lg:mt-4 lg:min-h-10 lg:px-4 lg:py-2 lg:text-sm" : "mt-4 min-h-12 px-4 py-3"}`}
               >
                 <span className="truncate">{activeAd.buttonLabel || "Explore offer"}</span>

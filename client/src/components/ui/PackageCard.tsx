@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { TourPackage } from "@/lib/content";
+import { buildFragmentUrl } from "@/lib/url-query";
 import MediaBox from "./MediaBox";
 
 export default function PackageCard({ pkg }: { pkg: TourPackage }) {
   const detailHref = pkg.catalogManaged
-    ? `/form-page?service=Holidays&destination=${encodeURIComponent(pkg.destination)}`
+    ? buildFragmentUrl("/form-page", { service: "Holidays", destination: pkg.destination })
     : `/cheap-holiday-deals/${pkg.slug}`;
   return (
     <article className="card card-hover flex h-full flex-col overflow-hidden">

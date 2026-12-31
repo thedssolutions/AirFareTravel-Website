@@ -6,6 +6,7 @@ import { FOOTER, NAV, SITE } from "@/lib/data";
 import { whatsappLink } from "@/lib/config";
 import type { PublishedFooter } from "@/lib/public-content";
 import { isSafePublicUrl } from "@/lib/public-url";
+import { normalizeParameterLink } from "@/lib/url-query";
 import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 import TravelOffersFooterLink from "@/components/TravelOffersFooterLink";
 
@@ -167,7 +168,7 @@ export default function Footer({ settings }: { settings?: PublishedFooter | null
               <h2 className="mb-3 font-semibold text-white">{column.title}</h2>
               <ul className="space-y-2 text-sm">
                 {column.links.filter((link) => link.enabled && isSafePublicUrl(link.url)).map((link) => (
-                  <li key={link.id}><Link href={link.url} className="hover:text-white">{link.label}</Link></li>
+                  <li key={link.id}><Link href={normalizeParameterLink(link.url)} className="hover:text-white">{link.label}</Link></li>
                 ))}
               </ul>
             </div>
@@ -204,7 +205,7 @@ export default function Footer({ settings }: { settings?: PublishedFooter | null
               <MobileFooterAccordion key={column.id} title={column.title}>
                 <ul className="space-y-3">
                   {column.links.filter((link) => link.enabled && isSafePublicUrl(link.url)).map((link) => (
-                    <li key={link.id}><Link href={link.url} className="block py-1 hover:text-white">{link.label}</Link></li>
+                    <li key={link.id}><Link href={normalizeParameterLink(link.url)} className="block py-1 hover:text-white">{link.label}</Link></li>
                   ))}
                 </ul>
               </MobileFooterAccordion>

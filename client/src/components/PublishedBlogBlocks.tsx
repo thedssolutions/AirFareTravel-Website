@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { isSafePublicUrl } from "@/lib/public-url";
 import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
+import { normalizeParameterLink } from "@/lib/url-query";
 
 type BlogBlock = Record<string, unknown> & { id?: string; type?: string };
 
@@ -69,7 +70,7 @@ export default function PublishedBlogBlocks({ blocks }: { blocks: BlogBlock[] })
           </aside>;
         }
         if (block.type === "CTA" && isSafePublicUrl(text(block, "url"))) {
-          return <div key={key}><Link href={text(block, "url")} className="btn-primary">{text(block, "label") || "Learn more"}</Link></div>;
+          return <div key={key}><Link href={normalizeParameterLink(text(block, "url"))} className="btn-primary">{text(block, "label") || "Learn more"}</Link></div>;
         }
         if (block.type === "VIDEO" && /^https?:\/\//i.test(text(block, "url"))) {
           return <p key={key}><a href={text(block, "url")} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline">{text(block, "caption") || "Watch video"}</a></p>;

@@ -6,6 +6,7 @@ import MediaBox from "@/components/ui/MediaBox";
 import FAQSection from "@/components/ui/FAQSection";
 import CTASection from "@/components/ui/CTASection";
 import Link from "next/link";
+import { buildFragmentUrl } from "@/lib/url-query";
 import { CAB_CATEGORIES, CAB_FAQS, CAB_SERVICES } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
 
@@ -37,7 +38,7 @@ export default function CabsPage() {
                 <div className="p-4">
                   <h3 className="font-semibold">{c.name}</h3>
                   <p className="mt-1 text-sm text-slate-600">{c.note}</p>
-                  <Link href={`/form-page?service=Cabs&destination=${encodeURIComponent(c.name)}`} className="btn-primary mt-4 w-full">Enquire Now</Link>
+                  <Link href={buildFragmentUrl("/form-page", { service: "Cabs", destination: c.name })} className="btn-primary mt-4 w-full">Enquire Now</Link>
                 </div>
               </article>
             ))}

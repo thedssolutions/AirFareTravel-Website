@@ -19,6 +19,14 @@ import type { PricingSettings } from "@/lib/domain/types";
 
 const NOW = "2026-11-30T09:00:00.000Z";
 
+function queryUrlValue(value: string): string {
+  return encodeURIComponent(value.trim()
+    .replace(/\s*→\s*/g, "-arrow-")
+    .replace(/\s*–\s*/g, "-ndash-")
+    .replace(/\s*—\s*/g, "-mdash-")
+    .replace(/\s+/g, "_"));
+}
+
 export const demoCategories: ProductCategory[] = [
   { id: "cat-holidays", name: "Holiday Packages", slug: "holidays", markup: null },
   { id: "cat-flights", name: "Flights", slug: "flights", markup: null },
@@ -263,7 +271,7 @@ export const demoPages: ManagedPage[] = [
           title: route,
           description: "",
           imageUrl: "",
-          linkUrl: `/form-page?service=Flights&destination=${encodeURIComponent(route)}`,
+          linkUrl: `/form-page#service=Flights&destination=${queryUrlValue(route)}`,
         })),
       },
       {
@@ -320,7 +328,7 @@ export const demoPages: ManagedPage[] = [
           title: name,
           description: `${country} · ${blurb}`,
           imageUrl: "",
-          linkUrl: `/form-page?service=Hotels&destination=${encodeURIComponent(name)}`,
+          linkUrl: `/form-page#service=Hotels&destination=${queryUrlValue(name)}`,
         })),
       },
       {
@@ -342,7 +350,7 @@ export const demoPages: ManagedPage[] = [
       {
         ...pageSection("cheap-hotel-deals-cta", "CTA", "Looking for a specific hotel?"),
         description: "Tell us the property or area and we will check availability.",
-        buttons: [{ label: "Send an enquiry", url: "/form-page?service=Hotels" }],
+        buttons: [{ label: "Send an enquiry", url: "/form-page#service=Hotels" }],
       },
     ],
   },
@@ -374,7 +382,7 @@ export const demoPages: ManagedPage[] = [
           title: route,
           description,
           imageUrl: "",
-          linkUrl: `/form-page?service=Bus&destination=${encodeURIComponent(route)}`,
+          linkUrl: `/form-page#service=Bus&destination=${queryUrlValue(route)}`,
         })),
       },
       {
@@ -396,7 +404,7 @@ export const demoPages: ManagedPage[] = [
       {
         ...pageSection("online-bus-ticket-booking-cta", "CTA", "Need booking assistance?"),
         description: "Call or send an enquiry and we will help you with your bus journey.",
-        buttons: [{ label: "Send an enquiry", url: "/form-page?service=Bus" }],
+        buttons: [{ label: "Send an enquiry", url: "/form-page#service=Bus" }],
       },
     ],
   },

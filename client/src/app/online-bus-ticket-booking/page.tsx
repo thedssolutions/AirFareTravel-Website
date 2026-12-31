@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buildFragmentUrl } from "@/lib/url-query";
 import { BusSearchForm } from "@/components/forms/SearchForms";
 import PageHero from "@/components/ui/PageHero";
 import SearchCard from "@/components/ui/SearchCard";
@@ -53,7 +54,7 @@ export default async function BusPage() {
           <ul className="mobile-card-slider mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {BUS_ROUTES.map((r) => (
               <li key={r.slug}>
-                <Link href={`/form-page?service=Bus&destination=${encodeURIComponent(r.name)}`} className="card card-hover block p-5">
+                <Link href={buildFragmentUrl("/form-page", { service: "Bus", destination: r.name })} className="card card-hover block p-5">
                   <span className="font-semibold">{r.name}</span>
                   <span className="mt-1 block text-sm text-slate-600">{r.blurb}</span>
                 </Link>

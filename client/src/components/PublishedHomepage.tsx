@@ -3,6 +3,7 @@ import Link from "next/link";
 import HomepageContentLayout from "@/components/HomepageContentLayout";
 import type { PublishedAdsSettings } from "@/lib/public-content";
 import { isSafePublicUrl } from "@/lib/public-url";
+import { normalizeParameterLink } from "@/lib/url-query";
 import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 
 type HomeSection = {
@@ -43,7 +44,7 @@ function HomepageSectionContent({ section }: { section: HomeSection }) {
         {section.buttons.length > 0 && (
           <div className="mt-6 flex flex-wrap gap-3">
             {section.buttons.filter((button) => isSafePublicUrl(button.url)).map((button) => (
-              <Link key={`${button.label}-${button.url}`} href={button.url} className="btn-primary">
+              <Link key={`${button.label}-${button.url}`} href={normalizeParameterLink(button.url)} className="btn-primary">
                 {button.label}
               </Link>
             ))}
@@ -62,7 +63,7 @@ function HomepageSectionContent({ section }: { section: HomeSection }) {
                   <h2 className="text-lg font-semibold text-ink">{card.title}</h2>
                   {card.description && <p className="mt-2 text-sm text-slate-600">{card.description}</p>}
                   {card.linkUrl && isSafePublicUrl(card.linkUrl) && (
-                    <Link href={card.linkUrl} className="mt-4 inline-block text-sm font-semibold text-brand">
+                    <Link href={normalizeParameterLink(card.linkUrl)} className="mt-4 inline-block text-sm font-semibold text-brand">
                       Learn more →
                     </Link>
                   )}

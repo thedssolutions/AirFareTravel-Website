@@ -3,6 +3,7 @@ import Image from "next/image";
 import { HOTEL_DESTINATIONS } from "@/lib/content";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
+import { buildFragmentUrl } from "@/lib/url-query";
 
 const RECOMMENDED_IMAGES: Record<string, string> = {
   dubai: "/dubai.jpg",
@@ -25,7 +26,7 @@ export default function HomeDestinations() {
           {picks.map((d) => (
             <li key={d.slug}>
               <Link
-                href={`/cheap-holiday-deals?q=${encodeURIComponent(d.name)}`}
+                href={buildFragmentUrl("/cheap-holiday-deals", { q: d.name })}
                 className="group relative block aspect-[1.68/1] overflow-hidden rounded-2xl bg-slate-900 text-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
               >
                 <Image

@@ -26,6 +26,7 @@ import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 import { whatsappLink } from "@/lib/config";
 import type { PublishedHeader } from "@/lib/public-content";
 import { isSafePublicUrl } from "@/lib/public-url";
+import { normalizeParameterLink } from "@/lib/url-query";
 import { getUserInitials } from "@/lib/user-profile";
 import LoginModal from "./LoginModal";
 
@@ -221,7 +222,7 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
   const pendingTripsRedirect = useRef(false);
   const navItems = settings?.navItems?.filter((item) => item.enabled && isSafePublicUrl(item.url)).map((item) => ({
     label: item.label,
-    href: item.url === "/flights"
+    href: normalizeParameterLink(item.url === "/flights"
       ? "/flight-tickets-booking"
       : item.url === "/hotel-booking" || item.url === "/hotels"
         ? "/cheap-hotel-deals"
@@ -235,13 +236,13 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
                 ? "/best-cruise-deals"
                 : item.url === "/cabs"
                   ? "/cab-booking-services"
-                  : item.url,
+                  : item.url),
   })) ?? NAV;
   const moreItems = settings
-    ? settings.navItems?.flatMap((item) => (item.children ?? []).filter((child) => child.enabled && isSafePublicUrl(child.url)).map((child) => ({ label: child.label, href: child.url }))) ?? []
+    ? settings.navItems?.flatMap((item) => (item.children ?? []).filter((child) => child.enabled && isSafePublicUrl(child.url)).map((child) => ({ label: child.label, href: normalizeParameterLink(child.url) }))) ?? []
     : MORE;
   const cta = settings?.ctaButton?.enabled && isSafePublicUrl(settings.ctaButton.url)
-    ? { label: settings.ctaButton.label, href: settings.ctaButton.url }
+    ? { label: settings.ctaButton.label, href: normalizeParameterLink(settings.ctaButton.url) }
     : { label: "Contact Us", href: "/contactus" };
 
   // const moreRef = useRef<HTMLDivElement>(null);
@@ -379,7 +380,7 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
       <div className="bg-brand px-4 py-2 text-center text-sm text-white">
         {settings.announcementBar.text}{" "}
         {settings.announcementBar.linkLabel && isSafePublicUrl(settings.announcementBar.linkUrl) && (
-          <Link className="font-semibold underline" href={settings.announcementBar.linkUrl}>{settings.announcementBar.linkLabel}</Link>
+          <Link className="font-semibold underline" href={normalizeParameterLink(settings.announcementBar.linkUrl)}>{settings.announcementBar.linkLabel}</Link>
         )}
       </div>
     )}

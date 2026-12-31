@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 import type { PublishedManagedPage } from "@/lib/public-content";
 import { isSafePublicUrl } from "@/lib/public-url";
+import { normalizeParameterLink } from "@/lib/url-query";
 
 type PublishedSection = PublishedManagedPage["sections"][number];
 
@@ -68,7 +69,7 @@ function PageSection({ section }: { section: PublishedSection }) {
                     <h3 className="text-lg font-semibold">{card.title}</h3>
                     {card.description && <p className="mt-2 text-sm text-slate-600">{card.description}</p>}
                     {card.linkUrl && isSafePublicUrl(card.linkUrl) && (
-                      <Link href={card.linkUrl} className="mt-4 inline-block text-sm font-semibold text-brand">
+                      <Link href={normalizeParameterLink(card.linkUrl)} className="mt-4 inline-block text-sm font-semibold text-brand">
                         Learn more →
                       </Link>
                     )}
@@ -82,7 +83,7 @@ function PageSection({ section }: { section: PublishedSection }) {
         {section.buttons.filter((button) => isSafePublicUrl(button.url)).length > 0 && (
           <div className="mt-6 flex flex-wrap gap-3">
             {section.buttons.filter((button) => isSafePublicUrl(button.url)).map((button) => (
-              <Link key={`${button.label}-${button.url}`} href={button.url} className="btn-primary">
+              <Link key={`${button.label}-${button.url}`} href={normalizeParameterLink(button.url)} className="btn-primary">
                 {button.label}
               </Link>
             ))}

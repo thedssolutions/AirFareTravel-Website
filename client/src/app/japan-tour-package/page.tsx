@@ -7,6 +7,7 @@ import CTASection from "@/components/ui/CTASection";
 import BenefitGrid from "@/components/ui/BenefitGrid";
 import { JAPAN_FAQS, JAPAN_PACKAGES, PACKAGES } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
+import { buildFragmentUrl } from "@/lib/url-query";
 
 export const metadata = pageMeta("Japan Tour Packages", "Explore Tokyo, Kyoto, Osaka, Mount Fuji, Hokkaido and Okinawa with Airfare Travel. Enquire for tailored Japan tour packages from India and the USA.", "/japan-tour-package");
 
@@ -40,7 +41,7 @@ export default function JapanPage() {
             <div key={c.t} className="card p-6">
               <h2 className="text-xl font-bold">{c.t}</h2>
               <p className="mt-2 text-slate-600">{c.d}</p>
-              <Link href="/visa-assistance-services?destination=Japan" className="mt-4 inline-block text-sm font-semibold text-brand">Visa guidance for Japan →</Link>
+              <Link href={buildFragmentUrl("/visa-assistance-services", { destination: "Japan" })} className="mt-4 inline-block text-sm font-semibold text-brand">Visa guidance for Japan →</Link>
             </div>
           ))}
         </div>

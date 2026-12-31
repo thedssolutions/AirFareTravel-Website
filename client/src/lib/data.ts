@@ -21,6 +21,8 @@ export const SITE = {
   popupLogo: `${MEDIA}/2024/08/Air-fare-Logo-300x300.png`,
 };
 
+import { buildFragmentUrl } from "./url-query";
+
 export const NAV = [
   { label: "Flights", href: "/flight-tickets-booking" },
   { label: "Hotels", href: "/cheap-hotel-deals" },
@@ -39,14 +41,14 @@ export const CURRENCIES = [
 ];
 
 export const SERVICES = [
-  { label: "Academy", href: "/form-page?service=Academy", icon: "🎓" },
-  { label: "Study Abroad", href: "/form-page?service=Study%20Abroad", icon: "🌍" },
-  { label: "Umrah", href: "/form-page?service=Umrah", icon: "🕋" },
-  { label: "Passport", href: "/form-page?service=Passport", icon: "🛂" },
-  { label: "Charters", href: "/form-page?service=Charters", icon: "🛩️" },
-  { label: "Cargo", href: "/form-page?service=Cargo", icon: "📦" },
-  { label: "MICE", href: "/form-page?service=MICE", icon: "🏢" },
-  { label: "Corporate", href: "/form-page?service=Corporate", icon: "💼" },
+  { label: "Academy", href: buildFragmentUrl("/form-page", { service: "Academy" }), icon: "🎓" },
+  { label: "Study Abroad", href: buildFragmentUrl("/form-page", { service: "Study Abroad" }), icon: "🌍" },
+  { label: "Umrah", href: buildFragmentUrl("/form-page", { service: "Umrah" }), icon: "🕋" },
+  { label: "Passport", href: buildFragmentUrl("/form-page", { service: "Passport" }), icon: "🛂" },
+  { label: "Charters", href: buildFragmentUrl("/form-page", { service: "Charters" }), icon: "🛩️" },
+  { label: "Cargo", href: buildFragmentUrl("/form-page", { service: "Cargo" }), icon: "📦" },
+  { label: "MICE", href: buildFragmentUrl("/form-page", { service: "MICE" }), icon: "🏢" },
+  { label: "Corporate", href: buildFragmentUrl("/form-page", { service: "Corporate" }), icon: "💼" },
   { label: "Forex", href: "/forex", icon: "💱" },
 ];
 

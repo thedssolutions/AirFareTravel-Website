@@ -8,6 +8,7 @@ import { VISA_CATEGORIES, VISA_DESTINATIONS } from "@/lib/content";
 import { todayISO, type Errors } from "@/lib/validation";
 import { FallbackContact, validateFields, type FieldDef } from "./EnquiryForm";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/FormFields";
+import { decodeQueryValue } from "@/lib/url-query";
 
 const buildSteps = (countries: string[]): { title: string; fields: FieldDef[] }[] => [
   {
@@ -46,7 +47,16 @@ export default function VisaInquiryForm() {
 }
 
 function VisaFormInner() {
-  const wanted = useSearchParams().get("destination") ?? "";
+  const searchParams = useSearchParams();
+  const [fragmentDestination, setFragmentDestination] = useState<string | null>(null);
+  useEffect(() => {
+    const readFragment = () => setFragmentDestination(new URLSearchParams(window.location.hash.slice(1)).get("destination"));
+    readFragment();
+    window.addEventListener("hashchange", readFragment);
+    return () => window.removeEventListener("hashchange", readFragment);
+  }, []);
+
+  const wanted = decodeQueryValue(fragmentDestination ?? searchParams.get("destination"));
   const defaultDestination = VISA_DESTINATIONS.includes(wanted) ? wanted : undefined;
   // Country names come from Intl (ICU data differs between server and browser), so fill them in after mount to avoid hydration mismatch.
   const [countries, setCountries] = useState<string[]>([]);
@@ -57,6 +67,10 @@ function VisaFormInner() {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "loading" | "sent" | "unconfigured" | "error">("idle");
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    setValues((current) => ({ ...current, destination: defaultDestination ?? "" }));
+  }, [defaultDestination]);
 
   const set = (k: string, v: string) => setValues((p) => ({ ...p, [k]: v }));
 

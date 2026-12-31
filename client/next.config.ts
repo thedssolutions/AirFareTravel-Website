@@ -38,7 +38,7 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           {
             key: "Content-Security-Policy",
-            value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com https://flagcdn.com https://www.airfaretravelinfo.com; font-src 'self' data:; connect-src 'self' https://res.cloudinary.com https://www.airfaretravelinfo.com https://airfaretravelinfo.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
+            value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com https://flagcdn.com https://www.airfaretravelinfo.com; font-src 'self' data:; connect-src 'self' https://res.cloudinary.com https://www.airfaretravelinfo.com https://airfaretravelinfo.com https://api.airfaretravelinfo.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
           },
         ],
       },
@@ -57,6 +57,10 @@ const nextConfig: NextConfig = {
       { source: "/cruise", destination: "/best-cruise-deals", permanent: true },
       { source: "/cabs", destination: "/cab-booking-services", permanent: true },
       { source: "/terms", destination: "/term-condition", permanent: true },
+      { source: "/how-to-book-international-flights", destination: "/blogs/how-to-book-international-flights", permanent: true },
+      { source: "/what-items-are-not-allowed-in-checked-luggage", destination: "/blogs/what-items-are-not-allowed-in-checked-luggage", permanent: true },
+      { source: "/book-affordable-flights-from-usa-to-destinations-worldwide", destination: "/blogs/book-affordable-flights-from-usa-to-destinations-worldwide", permanent: true },
+      { source: "/traveling-with-a-pet-on-a-flight", destination: "/blogs/traveling-with-a-pet-on-a-flight", permanent: true },
     ];
   },
 };

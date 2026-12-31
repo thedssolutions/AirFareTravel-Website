@@ -452,6 +452,25 @@ export const BLOG_POSTS: BlogPost[] = [
       "After payment and confirmation, keep your itinerary and booking details available. Check your airline's latest guidance before heading to the airport.",
     ],
   },
+  {
+    slug: "book-affordable-flights-from-usa-to-destinations-worldwide",
+    title: "Book Affordable Flights from the USA to Destinations Worldwide",
+    excerpt: "Explore flight options from the USA and compare schedules and fare conditions.",
+    category: "Flights",
+    date: "2026-10-04",
+    image: "/blog-online-booking.jpg",
+    body: [
+      "Finding a flight that fits your budget starts with comparing the complete journey, not just the first fare shown. Check dates, airports, connections and ticket conditions before you book.",
+      "## Compare dates and departure airports",
+      "If your plans allow flexibility, compare nearby travel dates and airports. A different departure day or route may offer more suitable schedules or fares.",
+      "## Review the full ticket price",
+      "Check baggage allowance, seat selection, payment fees and change or cancellation terms. Compare the total cost for the travellers and services you need.",
+      "## Choose a route that fits your plans",
+      "Compare connection times, arrival airports and overall journey duration. For international routes, confirm any transit and entry requirements with the relevant authorities.",
+      "## Check passenger details before booking",
+      "Enter names and travel document details exactly as required by the airline. Review the itinerary and fare rules before completing payment, then keep your booking confirmation.",
+    ],
+  },
 ];
 
 export const BLOG_CATEGORIES = ["Flights", "Holidays", "Visa", "Hotels", "Cruise", "Travel Tips"];

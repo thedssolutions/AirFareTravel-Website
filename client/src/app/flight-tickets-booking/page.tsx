@@ -10,6 +10,7 @@ import { FLIGHT_FAQS, FLIGHT_ROUTES } from "@/lib/content";
 import { getPublishedPage } from "@/lib/public-content";
 import { pageMeta } from "@/lib/seo";
 import PublishedPageSections from "@/components/ui/PublishedPageSections";
+import { buildFragmentUrl } from "@/lib/url-query";
 
 const DEFAULT_DESCRIPTION = "Search domestic and international flights and get personalised booking assistance from Airfare Travel's travel experts.";
 
@@ -58,7 +59,7 @@ export default async function FlightsPage() {
             <div key={c.t} className="card p-6">
               <h2 className="text-xl font-bold">{c.t}</h2>
               <p className="mt-2 text-slate-600">{c.d}</p>
-              <Link href={`/form-page?service=Flights&destination=${encodeURIComponent(c.q)}`} className="btn-primary mt-4">Enquire now</Link>
+              <Link href={buildFragmentUrl("/form-page", { service: "Flights", destination: c.q })} className="btn-primary mt-4">Enquire now</Link>
             </div>
           ))}
         </div>
@@ -70,7 +71,7 @@ export default async function FlightsPage() {
           <ul className="mobile-card-slider mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {FLIGHT_ROUTES.map((r) => (
               <li key={r}>
-                <Link href={`/form-page?service=Flights&destination=${encodeURIComponent(r)}`} className="card card-hover block px-4 py-3 text-center text-sm font-semibold">{r}</Link>
+                <Link href={buildFragmentUrl("/form-page", { service: "Flights", destination: r })} className="card card-hover block px-4 py-3 text-center text-sm font-semibold">{r}</Link>
               </li>
             ))}
           </ul>

@@ -6,10 +6,11 @@ import { PACKAGE_CATEGORIES, type PackageCategory, type Region, type TourPackage
 import PackageCard from "@/components/ui/PackageCard";
 import { EmptyState } from "@/components/ui/states";
 import { listTravelOffers, type TravelOffer } from "@/lib/catalog-api";
+import { decodeQueryValue } from "@/lib/url-query";
 
 const PAGE = 6;
 
-/** Reads ?q= on the client so the page itself stays static (instant client-side navigation). */
+/** Reads search state from the fragment so it does not create crawlable query URLs. */
 export default function PackagesExplorer({ packages }: { packages: TourPackage[] }) {
   const [apiOffers, setApiOffers] = useState<TravelOffer[]>([]);
   const [apiError, setApiError] = useState("");
@@ -88,7 +89,17 @@ function toTourPackage(offer: TravelOffer, existing?: TourPackage): TourPackage 
 }
 
 function QueryBoundExplorer({ packages }: { packages: TourPackage[] }) {
-  const q = useSearchParams().get("q") ?? "";
+  const searchParams = useSearchParams();
+  const [fragmentQuery, setFragmentQuery] = useState("");
+
+  useEffect(() => {
+    const readFragment = () => setFragmentQuery(decodeQueryValue(new URLSearchParams(window.location.hash.slice(1)).get("q")));
+    readFragment();
+    window.addEventListener("hashchange", readFragment);
+    return () => window.removeEventListener("hashchange", readFragment);
+  }, []);
+
+  const q = fragmentQuery || decodeQueryValue(searchParams.get("q"));
   return <Explorer key={q} packages={packages} initialQuery={q} />;
 }
 

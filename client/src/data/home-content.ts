@@ -1,3 +1,5 @@
+import { BLOG_POSTS } from "@/lib/content";
+
 /**
  * Home page destination, route and editorial content.
  *
@@ -154,6 +156,7 @@ const STORY_CONTENT = [
   ["How to Book International Flights Online: A Complete Guide for Travelers", "Review your route, fare conditions and passenger details before you complete a booking.", "Visa Guide", "how-to-book-international-flights", "/blog-international-flight.jpg"],
   ["Can I Book a Flight for Someone Else?", "Have the traveller’s details ready and check name requirements before booking.", "Visa Guide", "can-i-book-a-flight-for-someone-else", "/blog-traveler-planning.jpg"],
 ];
+const blogPostSlugs = new Set(BLOG_POSTS.map((post) => post.slug));
 
 const s = (prefix: string, n: number): Story => {
   const [title, excerpt, category, articleSlug, image] =
@@ -163,7 +166,7 @@ const s = (prefix: string, n: number): Story => {
     title,
     excerpt,
     category,
-    href: `https://www.airfaretravelinfo.com/${articleSlug}/`,
+    href: blogPostSlugs.has(articleSlug) ? `/blogs/${articleSlug}` : "/blogs",
     image,
   };
 };

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { Destination } from "@/lib/content";
+import { buildFragmentUrl } from "@/lib/url-query";
 import MediaBox from "./MediaBox";
 
 export default function DestinationCard({ item, service, icon = "📍", primary }: { item: Destination; service: string; icon?: string; primary?: { label: string; href: string } }) {
-  const enquire = `/form-page?service=${encodeURIComponent(service)}&destination=${encodeURIComponent(item.name)}`;
+  const enquire = buildFragmentUrl("/form-page", { service, destination: item.name });
   return (
     <article className="card card-hover flex h-full flex-col overflow-hidden">
       <MediaBox alt={item.name} label={item.tag ?? item.region} icon={icon} className="h-32" />
