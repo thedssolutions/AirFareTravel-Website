@@ -21,8 +21,6 @@ export const SITE = {
   popupLogo: `${MEDIA}/2024/08/Air-fare-Logo-300x300.png`,
 };
 
-import { buildFragmentUrl } from "./url-query";
-
 export const NAV = [
   { label: "Flights", href: "/flight-tickets-booking" },
   { label: "Hotels", href: "/cheap-hotel-deals" },
@@ -41,14 +39,14 @@ export const CURRENCIES = [
 ];
 
 export const SERVICES = [
-  { label: "Academy", href: buildFragmentUrl("/form-page", { service: "Academy" }), icon: "🎓" },
-  { label: "Study Abroad", href: buildFragmentUrl("/form-page", { service: "Study Abroad" }), icon: "🌍" },
-  { label: "Umrah", href: buildFragmentUrl("/form-page", { service: "Umrah" }), icon: "🕋" },
-  { label: "Passport", href: buildFragmentUrl("/form-page", { service: "Passport" }), icon: "🛂" },
-  { label: "Charters", href: buildFragmentUrl("/form-page", { service: "Charters" }), icon: "🛩️" },
-  { label: "Cargo", href: buildFragmentUrl("/form-page", { service: "Cargo" }), icon: "📦" },
-  { label: "MICE", href: buildFragmentUrl("/form-page", { service: "MICE" }), icon: "🏢" },
-  { label: "Corporate", href: buildFragmentUrl("/form-page", { service: "Corporate" }), icon: "💼" },
+  { label: "Academy", href: "/contact-us", icon: "🎓" },
+  { label: "Study Abroad", href: "/contact-us", icon: "🌍" },
+  { label: "Umrah", href: "/contact-us", icon: "🕋" },
+  { label: "Passport", href: "/contact-us", icon: "🛂" },
+  { label: "Charters", href: "/contact-us", icon: "🛩️" },
+  { label: "Cargo", href: "/contact-us", icon: "📦" },
+  { label: "MICE", href: "/contact-us", icon: "🏢" },
+  { label: "Corporate", href: "/contact-us", icon: "💼" },
   { label: "Forex", href: "/forex", icon: "💱" },
 ];
 
@@ -107,14 +105,13 @@ export const FOOTER = {
   company: [
     { label: "Travelling", href: "/visa-assistance-services" },
     { label: "About Us", href: "/about-us" },
-    { label: "Contact", href: "/contactus" },
+    { label: "Contact", href: "/contact-us" },
     { label: "Blogs", href: "/blogs" },
   ],
   help: [
-    { label: "Contact Us", href: "/contactus" },
+    { label: "Contact Us", href: "/contact-us" },
     { label: "Terms & Conditions", href: "/term-condition" },
     { label: "Privacy Policy", href: "/privacy-policy" },
-    { label: "Refund & Cancellation", href: "/cancellation-and-refunds" },
   ],
   social: [
     { label: "Facebook", href: "http://facebook.com/airfaretravels/" },

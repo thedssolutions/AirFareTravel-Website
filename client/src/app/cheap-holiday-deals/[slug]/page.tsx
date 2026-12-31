@@ -6,7 +6,7 @@ import PackageCard from "@/components/ui/PackageCard";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { PACKAGES, getPackage } from "@/lib/content";
-import { pageMeta } from "@/lib/seo";
+import { pageMetaForPath } from "@/lib/seo";
 
 export function generateStaticParams() {
   return PACKAGES.map((p) => ({ slug: p.slug }));
@@ -15,7 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = getPackage(slug);
-  return p ? pageMeta(p.title, p.summary, `/cheap-holiday-deals/${p.slug}`) : {};
+  return p ? pageMetaForPath(p.title, p.summary, `/cheap-holiday-deals/${p.slug}`) : {};
 }
 
 const list = (items: string[]) => (

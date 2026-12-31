@@ -12,6 +12,12 @@ import type {
   SeoGlobalSettings,
 } from "@/lib/domain/types";
 import {
+  DEFAULT_SEO_PAGES,
+  DEFAULT_SEO_SITEMAP,
+  type PageSeoRecord,
+  type SeoSitemapSettings,
+} from "@/lib/domain/seo-management";
+import {
   demoFooter,
   demoHeader,
   demoHomepageSections,
@@ -170,6 +176,34 @@ export async function getSeoSettings(): Promise<SeoGlobalSettings> {
 
 export async function saveSeoSettings(next: SeoGlobalSettings): Promise<void> {
   await saveContent("seo", next, "PUBLISHED");
+}
+
+export async function getSeoPages(): Promise<PageSeoRecord[]> {
+  try {
+    const item = await getContent<PageSeoRecord[]>("seo-pages");
+    return item.value;
+  } catch (error) {
+    if (!isNotFound(error)) throw error;
+    return cloneSeed(DEFAULT_SEO_PAGES);
+  }
+}
+
+export async function saveSeoPages(pages: PageSeoRecord[]): Promise<void> {
+  await saveContent("seo-pages", cloneSeed(pages), "PUBLISHED");
+}
+
+export async function getSeoSitemap(): Promise<SeoSitemapSettings> {
+  try {
+    const item = await getContent<SeoSitemapSettings>("seo-sitemap");
+    return item.value;
+  } catch (error) {
+    if (!isNotFound(error)) throw error;
+    return cloneSeed(DEFAULT_SEO_SITEMAP);
+  }
+}
+
+export async function saveSeoSitemap(settings: SeoSitemapSettings): Promise<void> {
+  await saveContent("seo-sitemap", cloneSeed(settings), "PUBLISHED");
 }
 
 /* Local image media */

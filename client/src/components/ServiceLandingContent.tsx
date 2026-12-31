@@ -25,7 +25,6 @@ import {
   VISA_STEPS,
 } from "@/lib/content";
 import type { PublishedManagedPage } from "@/lib/public-content";
-import { buildFragmentUrl } from "@/lib/url-query";
 
 type ManagedPageProps = { page: PublishedManagedPage | null };
 
@@ -72,7 +71,7 @@ export function BusLandingContent({ page }: ManagedPageProps) {
           <ul className="mobile-card-slider mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {BUS_ROUTES.map((route) => (
               <li key={route.slug}>
-                <Link href={buildFragmentUrl("/form-page", { service: "Bus", destination: route.name })} className="card card-hover block p-5">
+                <Link href="/contact-us" aria-label={`Enquire about ${route.name}`} className="card card-hover block p-5">
                   <span className="font-semibold">{route.name}</span>
                   <span className="mt-1 block text-sm text-slate-600">{route.blurb}</span>
                 </Link>
@@ -140,7 +139,7 @@ export function CabLandingContent() {
                 <div className="p-4">
                   <h3 className="font-semibold">{category.name}</h3>
                   <p className="mt-1 text-sm text-slate-600">{category.note}</p>
-                  <Link href={buildFragmentUrl("/form-page", { service: "Cabs", destination: category.name })} className="btn-primary mt-4 w-full">Enquire Now</Link>
+                  <Link href="/contact-us" aria-label={`Enquire about ${category.name}`} className="btn-primary mt-4 w-full">Enquire Now</Link>
                 </div>
               </article>
             ))}

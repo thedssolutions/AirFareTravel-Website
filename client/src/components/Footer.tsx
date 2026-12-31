@@ -12,6 +12,15 @@ import TravelOffersFooterLink from "@/components/TravelOffersFooterLink";
 
 type Address = typeof FOOTER.registered;
 
+function isVisibleFooterLink(url: string): boolean {
+  const path = url.trim()
+    .split(/[?#]/, 1)[0]
+    .replace(/^https?:\/\/[^/]+/i, "")
+    .replace(/\/+$/, "")
+    .toLowerCase();
+  return isSafePublicUrl(url) && path !== "/cancellation-and-refunds";
+}
+
 function ContactDetail({ href, icon: Icon, children }: { href: string; icon: LucideIcon; children: ReactNode }) {
   return (
     <a href={href} className="flex items-start gap-2 break-all transition-colors hover:text-sky-300">
@@ -57,7 +66,7 @@ function SocialPlatformIcon({ label }: { label: string }) {
 function AddressBlock({ block }: { block: Address }) {
   return (
     <div>
-      <h4 className="mb-4 text-base font-semibold text-white">{block.title}</h4>
+      <h2 className="mb-4 text-base font-semibold text-white">{block.title}</h2>
       <ul className="space-y-2.5 text-sm leading-6 text-slate-300">
         <li className="flex items-start gap-2">
           <MapPin className="mt-1 size-4 shrink-0 text-sky-300" aria-hidden="true" />
@@ -79,7 +88,7 @@ function AddressBlock({ block }: { block: Address }) {
 function LinkList({ title, links }: { title: string; links: { label: string; href: string }[] }) {
   return (
     <div>
-      <h4 className="mb-4 text-base font-semibold text-white">{title}</h4>
+      <h2 className="mb-4 text-base font-semibold text-white">{title}</h2>
       <ul className="space-y-2.5 text-sm text-slate-300">
         {links.map((l) => (
           <li key={l.label}>
@@ -129,7 +138,7 @@ function MobileContactActions({ phone, email }: { phone: string; email: string }
 function MobileSocialLinks({ links }: { links: { label: string; url: string }[] }) {
   return (
     <div className="mt-5">
-      <h3 className="mb-3 text-sm font-semibold text-white">Follow us</h3>
+      <h2 className="mb-3 text-sm font-semibold text-white">Follow us</h2>
       <div className="flex flex-wrap gap-2">
         {links.map((link) => (
           <a
@@ -167,7 +176,7 @@ export default function Footer({ settings }: { settings?: PublishedFooter | null
             <div key={column.id}>
               <h2 className="mb-3 font-semibold text-white">{column.title}</h2>
               <ul className="space-y-2 text-sm">
-                {column.links.filter((link) => link.enabled && isSafePublicUrl(link.url)).map((link) => (
+                {column.links.filter((link) => link.enabled && isVisibleFooterLink(link.url)).map((link) => (
                   <li key={link.id}><Link href={normalizeParameterLink(link.url)} className="hover:text-white">{link.label}</Link></li>
                 ))}
               </ul>
@@ -204,7 +213,7 @@ export default function Footer({ settings }: { settings?: PublishedFooter | null
             {(settings.columns ?? []).filter((column) => column.enabled).map((column) => (
               <MobileFooterAccordion key={column.id} title={column.title}>
                 <ul className="space-y-3">
-                  {column.links.filter((link) => link.enabled && isSafePublicUrl(link.url)).map((link) => (
+                  {column.links.filter((link) => link.enabled && isVisibleFooterLink(link.url)).map((link) => (
                     <li key={link.id}><Link href={normalizeParameterLink(link.url)} className="block py-1 hover:text-white">{link.label}</Link></li>
                   ))}
                 </ul>

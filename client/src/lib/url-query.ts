@@ -24,7 +24,6 @@ export function buildFragmentUrl(path: string, params: Record<string, string | u
 }
 
 const FRAGMENT_QUERY_KEYS: Record<string, string[]> = {
-  "/form-page": ["service", "destination"],
   "/get-a-quote": ["from", "to", "destination"],
   "/cheap-holiday-deals": ["q"],
   "/visa-assistance-services": ["destination"],

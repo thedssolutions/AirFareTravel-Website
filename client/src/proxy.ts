@@ -28,7 +28,6 @@ export function proxy(request: NextRequest) {
   }
 
   const fragmentKeys: Record<string, string[]> = {
-    "/form-page": ["service", "destination"],
     "/get-a-quote": ["from", "to", "destination"],
     "/cheap-holiday-deals": ["q"],
     "/visa-assistance-services": ["destination"],

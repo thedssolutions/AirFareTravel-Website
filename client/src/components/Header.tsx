@@ -10,7 +10,7 @@ import LoginModal from "./LoginModal";
 const MORE = [
   { label: "About Us", href: "/about-us" },
   { label: "Blogs", href: "/blogs" },
-  { label: "Contact Us", href: "/contactus" },
+  { label: "Contact Us", href: "/contact-us" },
   ...SERVICES.map((s) => ({ label: s.label, href: s.href })),
 ];
 
@@ -148,7 +148,7 @@ export default function Header() {
             )}
           </div>
 
-          <Link href="/contactus" className="btn-primary hidden md:inline-flex">Contact Us</Link>
+          <Link href="/contact-us" className="btn-primary hidden md:inline-flex">Contact Us</Link>
           <button type="button" onClick={() => setLoginOpen(true)} className="btn-outline hidden md:inline-flex">Login</button>
 
           <button
@@ -168,7 +168,7 @@ export default function Header() {
 
       {menuOpen && (
         <nav id="mobile-nav" aria-label="Mobile" className="lg:hidden max-h-[75vh] overflow-y-auto border-t border-slate-100 bg-white px-4 pb-4">
-          {[...NAV, { label: "About Us", href: "/about-us" }, { label: "Blogs", href: "/blogs" }, { label: "Contact Us", href: "/contactus" }].map((item) => (
+          {[...NAV, { label: "About Us", href: "/about-us" }, { label: "Blogs", href: "/blogs" }, { label: "Contact Us", href: "/contact-us" }].map((item) => (
             <Link key={item.label} href={item.href} className={`block py-2.5 text-sm font-medium ${isActive(item.href) ? "text-brand" : ""}`} aria-current={isActive(item.href) ? "page" : undefined}>
               {item.label}
             </Link>

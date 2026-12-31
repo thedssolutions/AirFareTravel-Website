@@ -298,7 +298,7 @@ export default function PaymentsPage() {
 
           <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
             <Headset className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" />
-            <p className="text-sm leading-5 text-slate-600">If a payment option is unavailable or your amount needs correction, <Link href="/contactus" className="font-medium text-brand underline">contact travel support</Link>.</p>
+            <p className="text-sm leading-5 text-slate-600">If a payment option is unavailable or your amount needs correction, <Link href="/contact-us" className="font-medium text-brand underline">contact travel support</Link>.</p>
           </div>
         </div>
       </div>

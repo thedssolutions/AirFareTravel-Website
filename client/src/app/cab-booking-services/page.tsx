@@ -2,9 +2,11 @@ import { CabSearchForm } from "@/components/forms/SearchForms";
 import PageHero from "@/components/ui/PageHero";
 import SearchCard from "@/components/ui/SearchCard";
 import { CabLandingContent } from "@/components/ServiceLandingContent";
-import { pageMeta } from "@/lib/seo";
+import { pageMetaForPath } from "@/lib/seo";
 
-export const metadata = pageMeta("cab booking services", "Airport transfers, outstation and local cab services. Share your trip details and Airfare Travel will send a quote.", "/cab-booking-services");
+export async function generateMetadata() {
+  return pageMetaForPath("cab booking services", "Airport transfers, outstation and local cab services. Share your trip details and Airfare Travel will send a quote.", "/cab-booking-services");
+}
 
 export default function CabsPage() {
   return (

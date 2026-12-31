@@ -1,8 +1,10 @@
 import PageHero from "@/components/ui/PageHero";
 import { HolidayLandingContent } from "@/components/ServiceLandingContent";
-import { pageMeta } from "@/lib/seo";
+import { pageMetaForPath } from "@/lib/seo";
 
-export const metadata = pageMeta("cheap holiday deals", "Browse international and domestic holiday packages: adventure, family, honeymoon and more. Enquire with Airfare Travel for a tailored plan.", "/cheap-holiday-deals");
+export async function generateMetadata() {
+  return pageMetaForPath("cheap holiday deals", "Browse international and domestic holiday packages: adventure, family, honeymoon and more. Enquire with Airfare Travel for a tailored plan.", "/cheap-holiday-deals");
+}
 
 export default function HolidaysPage() {
   return (

@@ -17,14 +17,16 @@ const nextConfig: NextConfig = {
     ],
   },
   async rewrites() {
-    return cloudinaryCloudName
-      ? {
-          beforeFiles: [{
+    return {
+      beforeFiles: [
+        ...(cloudinaryCloudName
+          ? [{
             source: "/images/:path*",
             destination: `https://res.cloudinary.com/${cloudinaryCloudName}/image/upload/airfare-travel/client/images/:path*`,
-          }],
-        }
-      : [];
+          }]
+          : []),
+      ],
+    };
   },
   async headers() {
     return [
@@ -39,7 +41,7 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           {
             key: "Content-Security-Policy",
-            value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com https://flagcdn.com https://www.airfaretravelinfo.com https://api.airfaretravelinfo.com; font-src 'self' data:; connect-src 'self' https://res.cloudinary.com https://www.airfaretravelinfo.com https://airfaretravelinfo.com https://api.airfaretravelinfo.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
+            value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com https://flagcdn.com https://www.airfaretravelinfo.com https://api.airfaretravelinfo.com; font-src 'self' data:; connect-src 'self' https://res.cloudinary.com https://www.airfaretravelinfo.com https://airfaretravelinfo.com https://api.airfaretravelinfo.com; frame-src 'self' https://www.google.com https://maps.google.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
           },
         ],
       },
@@ -47,13 +49,24 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/contactus", destination: "/contact-us", permanent: true },
+      { source: "/form-page", destination: "/contact-us", permanent: true },
+      { source: "/cancellation-and-refunds", destination: "/contact-us", permanent: true },
+      { source: "/japan-tour-package", destination: "/cheap-holiday-deals/japan-tour-package", permanent: true },
+      { source: "/holidays/japan-tour-package", destination: "/cheap-holiday-deals/japan-tour-package", permanent: true },
+      ...(cloudinaryCloudName
+        ? [{
+            source: "/blog-online-booking.jpg",
+            destination: `https://res.cloudinary.com/${cloudinaryCloudName}/image/upload/airfare-travel/client/public/blog-online-booking.jpg`,
+            permanent: true,
+          }]
+        : []),
       { source: "/packages", destination: "/cheap-holiday-deals", permanent: true },
       { source: "/flights", destination: "/flight-tickets-booking", permanent: true },
       { source: "/hotel-booking", destination: "/cheap-hotel-deals", permanent: true },
       { source: "/hotels", destination: "/cheap-hotel-deals", permanent: true },
       { source: "/visa", destination: "/visa-assistance-services", permanent: true },
       { source: "/holidays", destination: "/cheap-holiday-deals", permanent: true },
-      { source: "/holidays/:slug", destination: "/cheap-holiday-deals/:slug", permanent: true },
       { source: "/bus", destination: "/online-bus-ticket-booking", permanent: true },
       { source: "/cruise", destination: "/best-cruise-deals", permanent: true },
       { source: "/cabs", destination: "/cab-booking-services", permanent: true },

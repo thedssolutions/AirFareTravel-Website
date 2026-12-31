@@ -6,9 +6,11 @@ import CTASection from "@/components/ui/CTASection";
 import Link from "next/link";
 import { ABOUT } from "@/lib/content";
 import { NAV, SITE } from "@/lib/data";
-import { pageMeta } from "@/lib/seo";
+import { pageMetaForPath } from "@/lib/seo";
 
-export const metadata = pageMeta("About Us", "Learn about Airfare Travel: your trusted travel partner for flights, hotels, visas, holidays and more.", "/about-us");
+export async function generateMetadata() {
+  return pageMetaForPath("About Us", "Learn about Airfare Travel: your trusted travel partner for flights, hotels, visas, holidays and more.", "/about-us");
+}
 
 export default function AboutPage() {
   return (

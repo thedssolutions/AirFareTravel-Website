@@ -6,7 +6,6 @@ import CTASection from "@/components/ui/CTASection";
 import { FLIGHT_FAQS, FLIGHT_ROUTES } from "@/lib/content";
 import type { PublishedManagedPage } from "@/lib/public-content";
 import PublishedPageSections from "@/components/ui/PublishedPageSections";
-import { buildFragmentUrl } from "@/lib/url-query";
 import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 
 export default function FlightLandingContent({ page }: { page: PublishedManagedPage | null }) {
@@ -23,7 +22,7 @@ export default function FlightLandingContent({ page }: { page: PublishedManagedP
             <div key={card.t} className="card p-6">
               <h2 className="text-xl font-bold">{card.t}</h2>
               <p className="mt-2 text-slate-600">{card.d}</p>
-              <Link href={buildFragmentUrl("/form-page", { service: "Flights", destination: card.q })} className="btn-primary mt-4">Enquire now</Link>
+              <Link href="/contact-us" aria-label={`Enquire about ${card.q}`} className="btn-primary mt-4">Enquire now</Link>
             </div>
           ))}
         </div>
@@ -43,7 +42,8 @@ export default function FlightLandingContent({ page }: { page: PublishedManagedP
             {FLIGHT_ROUTES.map((route) => (
               <li key={route}>
                 <Link
-                  href={buildFragmentUrl("/form-page", { service: "Flights", destination: route })}
+                  href="/contact-us"
+                  aria-label={`Enquire about ${route}`}
                   className="card card-hover flex min-h-12 items-center justify-center whitespace-nowrap px-3 py-3 text-center text-sm font-semibold"
                 >
                   {route}

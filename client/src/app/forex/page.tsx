@@ -1,8 +1,10 @@
 import EnquiryForm from "@/components/forms/EnquiryForm";
 import PageHero from "@/components/ui/PageHero";
-import { pageMeta } from "@/lib/seo";
+import { pageMetaForPath } from "@/lib/seo";
 
-export const metadata = pageMeta("Forex Enquiry", "Enquire about foreign exchange services with Airfare Travel. Rates are provided on request.", "/forex");
+export async function generateMetadata() {
+  return pageMetaForPath("Forex Enquiry", "Enquire about foreign exchange services with Airfare Travel. Rates are provided on request.", "/forex");
+}
 
 export default function ForexPage() {
   return (

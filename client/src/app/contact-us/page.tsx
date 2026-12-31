@@ -3,9 +3,11 @@ import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { whatsappLink } from "@/lib/config";
 import { FOOTER, SITE } from "@/lib/data";
-import { pageMeta } from "@/lib/seo";
+import { pageMetaForPath } from "@/lib/seo";
 
-export const metadata = pageMeta("Contact Us", "Contact Airfare Travel by phone, email or the enquiry form. 24/7 customer support for bookings and travel assistance.", "/contactus");
+export async function generateMetadata() {
+  return pageMetaForPath("Contact Us", "Contact Airfare Travel by phone, email or the enquiry form. 24/7 customer support for bookings and travel assistance.", "/contact-us");
+}
 
 function Block({ b }: { b: typeof FOOTER.registered }) {
   return (
@@ -22,7 +24,7 @@ function Block({ b }: { b: typeof FOOTER.registered }) {
 
 export default function ContactPage() {
   const wa = whatsappLink();
-  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(FOOTER.branch.address)}&output=embed`;
+  const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(FOOTER.branch.address)}&output=embed`;
   return (
     <>
       <PageHero eyebrow="Contact" title="We're here to help" subtitle="24/7 customer support for bookings, changes and travel enquiries." crumbs={[{ label: "Contact Us" }]} />

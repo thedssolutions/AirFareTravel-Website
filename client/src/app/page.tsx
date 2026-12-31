@@ -29,13 +29,15 @@ import {
   VisaLandingContent,
 } from "@/components/ServiceLandingContent";
 import { getPublishedContent, getPublishedPage, listPublishedBlogs, toPublicBlogPost, type PublishedAdsSettings } from "@/lib/public-content";
-import { pageMeta } from "@/lib/seo";
+import { pageMetaForPath } from "@/lib/seo";
 
-export const metadata = pageMeta(
+export async function generateMetadata() {
+  return pageMetaForPath(
   "Book Cheap International Flights",
   "Book affordable domestic and international flights with Airfare Travel. Explore flight deals, get personalized booking assistance, and contact our travel experts for support.",
   "/",
-);
+  );
+}
 
 type HomepageSection = {
   id: string;

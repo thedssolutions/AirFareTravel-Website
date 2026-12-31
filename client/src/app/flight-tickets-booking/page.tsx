@@ -2,14 +2,14 @@ import FlightSearchForm from "@/components/forms/FlightSearchForm";
 import PageHero from "@/components/ui/PageHero";
 import SearchCard from "@/components/ui/SearchCard";
 import { getPublishedPage } from "@/lib/public-content";
-import { pageMeta } from "@/lib/seo";
+import { pageMetaForPath } from "@/lib/seo";
 import FlightLandingContent from "@/components/FlightLandingContent";
 
 const DEFAULT_DESCRIPTION = "Search domestic and international flights and get personalised booking assistance from Airfare Travel's travel experts.";
 
 export async function generateMetadata() {
   const page = await getPublishedPage("flight-tickets-booking");
-  return pageMeta(
+  return pageMetaForPath(
     page?.seoTitle || "flight tickets booking",
     page?.seoDescription || DEFAULT_DESCRIPTION,
     "/flight-tickets-booking",

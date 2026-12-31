@@ -477,16 +477,165 @@ export const BLOG_CATEGORIES = ["Flights", "Holidays", "Visa", "Hotels", "Cruise
 export const getPost = (slug: string) => BLOG_POSTS.find((p) => p.slug === slug);
 
 // ---------------------------------------------------------------------------
-// Legal: paste the official text from the live site here (sections with
-// numbered headings). Left empty on purpose: legal wording must not be invented.
+// Legal information for the travel enquiry and assisted-booking services.
 // ---------------------------------------------------------------------------
 export type LegalSection = { heading: string; paragraphs: string[] };
-export type LegalDoc = { slug: string; title: string; liveUrl: string; sections: LegalSection[] };
+export type LegalDoc = { slug: string; title: string; summary: string; sections: LegalSection[] };
 
-export const LEGAL: Record<string, LegalDoc> = {
-  "term-condition": { slug: "term-condition", title: "Terms & Conditions", liveUrl: "https://www.airfaretravelinfo.com/term-condition/", sections: [] },
-  "privacy-policy": { slug: "privacy-policy", title: "Privacy Policy", liveUrl: "https://www.airfaretravelinfo.com/privacy-policy/", sections: [] },
-  "cancellation-and-refunds": { slug: "cancellation-and-refunds", title: "Cancellation & Refund Policy", liveUrl: "https://www.airfaretravelinfo.com/cancellation-and-refunds/", sections: [] },
+export const LEGAL: Record<"term-condition" | "privacy-policy", LegalDoc> = {
+  "term-condition": {
+    slug: "term-condition",
+    title: "Terms & Conditions",
+    summary: "These terms explain how Airfare Travel's website, travel enquiries and assisted booking services work.",
+    sections: [
+      {
+        heading: "Our travel assistance service",
+        paragraphs: [
+          "Airfare Travel provides travel information, enquiry handling and booking assistance for services such as flights, hotels, holidays, cruises, buses and cabs. Unless your booking confirmation says otherwise, the travel service itself is supplied by the relevant airline, hotel, tour operator, transport provider or other supplier.",
+          "These terms apply when you use this website or contact us about a travel service. A supplier's own terms also apply to any service it provides, and may take priority for matters such as baggage, check-in, service changes and cancellation conditions.",
+        ],
+      },
+      {
+        heading: "Enquiries, quotes and availability",
+        paragraphs: [
+          "Submitting an enquiry is a request for information or assistance; it is not, by itself, a reservation or confirmed booking. Quotes, schedules and availability can change until the supplier accepts the booking and confirms it.",
+          "Review the itinerary, passenger details, total price, inclusions and supplier conditions before asking us to proceed. A booking is confirmed only when the supplier's confirmation or ticket has been issued and any required payment has been completed.",
+        ],
+      },
+      {
+        heading: "Information you provide",
+        paragraphs: [
+          "You are responsible for providing complete and accurate traveller, contact and trip details. Passenger names and document information should match the traveller's identity documents and the supplier's requirements.",
+          "Please review all details before confirming a booking. A supplier may charge for corrections or may not allow a change after confirmation.",
+        ],
+      },
+      {
+        heading: "Prices and payments",
+        paragraphs: [
+          "Prices and availability depend on the supplier, travel dates, inventory, taxes, fees and selected services. The amount is not final until it is confirmed for your booking.",
+          "Use only the payment instructions or checkout supplied for your transaction. If a third-party payment provider is used, its checkout terms apply to payment processing. Do not send card passwords, one-time codes or full payment credentials through an enquiry form or email.",
+        ],
+      },
+      {
+        heading: "Supplier services and travel documents",
+        paragraphs: [
+          "Airlines, hotels, tour operators and other suppliers operate their own services and set their own conditions. We can pass on information and assist with requests, but we cannot guarantee a supplier's availability, performance or decision.",
+          "Travellers are responsible for carrying valid identity and travel documents and meeting the entry, transit, health and other requirements that apply to their journey. Visa guidance is informational; only the relevant authorities decide whether to issue a visa or permit entry.",
+        ],
+      },
+      {
+        heading: "Changes, cancellations and refunds",
+        paragraphs: [
+          "Changes, cancellations and refund eligibility are governed by the supplier's rules, the fare or rate purchased, the timing of the request and applicable law. Fees or non-refundable amounts may apply.",
+          "Contact us through the Contact Us page as soon as possible if you need help with an existing booking. We can assist with submitting a request, but the supplier determines whether it is accepted and what amount, if any, is refundable. No refund or change is guaranteed until confirmed.",
+        ],
+      },
+      {
+        heading: "Disruptions and supplier decisions",
+        paragraphs: [
+          "Schedules and services may be affected by operational changes, weather, public events, government actions or other circumstances outside our control. Check the supplier's latest instructions and contact the supplier or our team for assistance.",
+          "Nothing in these terms removes consumer rights or remedies that cannot legally be excluded.",
+        ],
+      },
+      {
+        heading: "Website use and information",
+        paragraphs: [
+          "Website content is provided for general travel information and may change. We take reasonable care when maintaining it, but do not promise that every page is complete, uninterrupted or current at every moment. Confirm important details with us and the supplier before making travel decisions.",
+          "Do not misuse the website, interfere with its operation, attempt unauthorised access or submit information that you are not authorised to provide.",
+        ],
+      },
+      {
+        heading: "Third-party websites",
+        paragraphs: [
+          "This website may link to services or websites operated by third parties. Those services are governed by their own terms and privacy notices, and Airfare Travel does not control their content or operation.",
+        ],
+      },
+      {
+        heading: "Contact and updates",
+        paragraphs: [
+          "For questions about these terms or a travel enquiry, contact Airfare Travel through the Contact Us page. We may update these terms when our services or legal requirements change; the version published on this website applies from its publication.",
+        ],
+      },
+    ],
+  },
+  "privacy-policy": {
+    slug: "privacy-policy",
+    title: "Privacy Policy",
+    summary: "This policy describes the information Airfare Travel may receive when you browse the site, send an enquiry or use an account or payment feature.",
+    sections: [
+      {
+        heading: "Information we receive",
+        paragraphs: [
+          "When you submit an enquiry or contact us, we receive the details you choose to provide, such as your name, phone number, email address, service requested, destination, travel dates, traveller count and message.",
+          "If you use account or booking features, we may receive the profile and booking information needed to provide those features. Our systems may also process basic technical and session information needed to deliver, secure and troubleshoot the website.",
+        ],
+      },
+      {
+        heading: "How we use information",
+        paragraphs: [
+          "We use information to respond to enquiries, prepare or coordinate travel options, manage bookings and account requests, provide customer support, process or verify payments, protect the site from misuse and meet applicable legal obligations.",
+          "We may also use the details you provide to follow up about the specific request you made. We do not describe an enquiry as a confirmed booking unless the relevant supplier has confirmed it.",
+        ],
+      },
+      {
+        heading: "When information is shared",
+        paragraphs: [
+          "To handle your request, we may share relevant details with the airline, hotel, tour operator, transport provider or other travel supplier involved. We may also use service providers that support our website, communications, account functions or payment processing.",
+          "Information may be disclosed when required by law, to respond to a valid legal request, or to protect the rights, safety and security of travellers, Airfare Travel and our service providers. We limit sharing to what is reasonably needed for the relevant purpose.",
+        ],
+      },
+      {
+        heading: "Payments",
+        paragraphs: [
+          "When you pay through a third-party payment gateway, that provider processes payment credentials under its own terms and privacy notice. We may receive payment status and transaction references needed to confirm or support your booking.",
+          "Do not include card details, passwords or one-time verification codes in website enquiry forms, messages or email.",
+        ],
+      },
+      {
+        heading: "Session and technical information",
+        paragraphs: [
+          "Account and security features may use essential session storage or similar technologies to keep a session working and help protect the service. Your browser settings can affect these features.",
+          "We may process technical information such as device or request details when needed to operate, secure and troubleshoot the website. Any third-party service you choose to use may process information under its own privacy notice.",
+        ],
+      },
+      {
+        heading: "How long information is kept",
+        paragraphs: [
+          "We keep information for as long as reasonably necessary to handle your enquiry, provide account or booking support, maintain required records, resolve disputes and meet legal or security obligations. The period depends on the type of information and the reason it was collected.",
+        ],
+      },
+      {
+        heading: "Security",
+        paragraphs: [
+          "We use reasonable administrative and technical safeguards designed to protect information. No website, network or electronic transmission can be guaranteed completely secure, so please use care when sending information online.",
+        ],
+      },
+      {
+        heading: "Your requests",
+        paragraphs: [
+          "You can contact us to request access to or correction of information you provided, or to ask about deletion or withdrawal of consent where applicable. We may need to retain some information to complete a booking, meet a legal obligation or resolve a dispute.",
+        ],
+      },
+      {
+        heading: "Children and traveller details",
+        paragraphs: [
+          "A parent or guardian arranging travel for a minor should provide only the information needed for that enquiry or booking and should be authorised to share it.",
+        ],
+      },
+      {
+        heading: "External links and policy updates",
+        paragraphs: [
+          "Links to third-party websites are governed by those websites' own privacy notices. This policy applies to Airfare Travel's website and services described here, and may be updated when our practices or legal requirements change.",
+        ],
+      },
+      {
+        heading: "Contact us about privacy",
+        paragraphs: [
+          "For a privacy question or request, contact Airfare Travel through the Contact Us page or email info@airfaretravelinfo.com. Please include enough information for us to identify your enquiry, but do not send passwords, full card details or one-time codes.",
+        ],
+      },
+    ],
+  },
 };
 
 // ---------------------------------------------------------------------------

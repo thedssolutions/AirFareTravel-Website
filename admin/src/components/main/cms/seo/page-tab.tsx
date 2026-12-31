@@ -1,49 +1,25 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { MANAGED_PAGE_DEFINITIONS } from "@/lib/domain/page-registry";
-import { resolvePageSeo, scorePageSeo, type PageSeoRecord, type SeoPageType } from "@/lib/domain/seo-management";
+import { resolvePageSeo, scorePageSeo, type PageSeoRecord } from "@/lib/domain/seo-management";
+import { useAsyncResource } from "@/hooks/use-async-resource";
+import { getSeoPages, saveSeoPages } from "@/services/admin/cms";
 
-const STORE_KEY = "airfare-admin-seo-pages-v1";
-const now = () => new Date().toISOString().slice(0, 10);
-const typesByKey: Record<string, SeoPageType> = {
-  flights: "Service", buses: "Service", holidays: "Service", "city-breaks": "Destination", cruises: "Service",
-  destinations: "Destination", visa: "Service", "about-us": "Company", "success-stories": "Company",
-  information: "Company", blogs: "Blog", "contact-us": "Company", terms: "Legal", privacy: "Legal", refund: "Legal",
-};
-const pathsByKey: Record<string, string> = { buses: "/bus", cruises: "/cruise", "contact-us": "/contactus", terms: "/term-condition", privacy: "/privacy-policy", refund: "/cancellation-and-refunds" };
-const makePage = (name: string, key: string, url: string): PageSeoRecord => ({
-  id: key, name, url, type: typesByKey[key] ?? "Service", title: `${name} | AirFare Travel Info`,
-  description: `Explore ${name.toLowerCase()} with AirFare Travel Info. Compare options and plan your next trip with confidence.`,
-  focusKeyword: name.toLowerCase(), secondaryKeywords: "travel, booking", canonicalUrl: `https://www.airfaretravelinfo.com${url}`,
-  index: true, follow: true, breadcrumbTitle: name, ogTitle: "", ogDescription: "", ogImage: "", ogImageAlt: "", ogType: "website",
-  twitterTitle: "", twitterDescription: "", twitterImage: "", twitterCard: "summary_large_image", customMetaTags: "", customRobotsDirectives: "", customJsonLd: "", structuredDataOptions: [], hasHeadingStructure: true, internalLinkCount: 2, imagesOptimized: true, updatedAt: "2026-11-30",
-});
-const seedPages: PageSeoRecord[] = [
-  { ...makePage("Home", "home", "/"), type: "Homepage" },
-  ...MANAGED_PAGE_DEFINITIONS.map((definition) => makePage(definition.title, definition.key, pathsByKey[definition.key] ?? (definition.key === "destinations" ? "/destinations" : definition.publicPath))),
-  makePage("Sample travel guide", "blog-sample-travel-guide", "/blog/sample-travel-guide"),
-  makePage("Sample destination guide", "blog-sample-destination-guide", "/blog/sample-destination-guide"),
-];
-function readPages(): PageSeoRecord[] {
-  if (typeof window === "undefined") return seedPages;
-  try {
-    const stored: unknown = JSON.parse(window.localStorage.getItem(STORE_KEY) ?? "null");
-    return Array.isArray(stored) ? (stored as PageSeoRecord[]) : seedPages;
-  } catch { return seedPages; }
-}
 const inputClass = "w-full";
 const textClass = "text-xs text-gray-500 dark:text-gray-400";
 
 export default function PageSeoTab() {
-  const [pages, setPages] = useState(readPages);
-  const [selectedId, setSelectedId] = useState(pages[0]?.id ?? "home");
+  const loader = useCallback(() => getSeoPages(), []);
+  const remote = useAsyncResource(loader);
+  const [draft, setDraft] = useState<PageSeoRecord[] | null>(null);
+  const pages = useMemo(() => draft ?? remote.data ?? [], [draft, remote.data]);
+  const [selectedId, setSelectedId] = useState("home");
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [indexFilter, setIndexFilter] = useState("all");
@@ -51,6 +27,8 @@ export default function PageSeoTab() {
   const [sort, setSort] = useState("name");
   const [pageNumber, setPageNumber] = useState(1);
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const active = pages.find((page) => page.id === selectedId) ?? pages[0];
   const analysis = active ? scorePageSeo(active, pages) : null;
@@ -67,23 +45,43 @@ export default function PageSeoTab() {
   }, [pages, search, typeFilter, indexFilter, scoreFilter, sort]);
   const pageSize = 8;
   const visible = filtered.slice((pageNumber - 1) * pageSize, pageNumber * pageSize);
-  const patch = (values: Partial<PageSeoRecord>) => { if (active) setPages((current) => current.map((page) => page.id === active.id ? { ...page, ...values } : page)); };
-  const save = () => {
-    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(pages.map((page) => page.id === active.id ? { ...page, updatedAt: now() } : page))); setMessage("Page SEO saved in this browser."); }
-    catch { setMessage("Could not save to browser storage."); }
+  const patch = (values: Partial<PageSeoRecord>) => {
+    if (active) setDraft((current) => (current ?? pages).map((page) => page.id === active.id ? { ...page, ...values } : page));
+  };
+  const save = async () => {
+    if (!active || saving) return;
+    setSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      const updated = pages.map((page) => page.id === active.id ? { ...page, updatedAt: new Date().toISOString().slice(0, 10) } : page);
+      await saveSeoPages(updated);
+      setDraft(null);
+      remote.reload();
+      setMessage("Page SEO published to the public website.");
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "Could not publish page SEO.");
+    } finally {
+      setSaving(false);
+    }
   };
   const bulkIndex = (index: boolean) => {
-    setPages((current) => current.map((page) => selectedIds.includes(page.id) ? { ...page, index, updatedAt: now() } : page));
-    setSelectedIds([]); setMessage(`Updated indexing for ${selectedIds.length} pages. Save page edits to persist changes.`);
+    setDraft((current) => (current ?? pages).map((page) => selectedIds.includes(page.id) ? { ...page, index, updatedAt: new Date().toISOString().slice(0, 10) } : page));
+    setSelectedIds([]); setMessage(`Updated indexing for ${selectedIds.length} pages. Publish Page SEO to apply the changes.`);
   };
   const resolved = active ? resolvePageSeo(active, { titleSuffix: "| AirFare Travel Info", description: "Plan your journey with AirFare Travel Info.", ogImage: "https://www.airfaretravelinfo.com/images/share-default.jpg", siteUrl: "https://www.airfaretravelinfo.com" }) : null;
   const showArticle = active?.type === "Blog";
   const showProduct = active?.type === "Service";
 
+  if (!remote.data) {
+    return <p role={remote.error ? "alert" : undefined} className="text-sm text-gray-500">{remote.loading ? "Loading page SEO…" : remote.error?.message ?? "Page SEO settings are unavailable."}</p>;
+  }
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold text-gray-800 dark:text-white/90">Page SEO workspace</h2><p className={textClass}>Centralized sample registry for editable page metadata. It does not discover live routes.</p></div><div className="flex gap-2"><Button variant="outline" onClick={() => { setPages(readPages()); setMessage("Loaded saved page records."); }}>Reset draft</Button><Button onClick={save}>Save page SEO</Button></div></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold text-gray-800 dark:text-white/90">Page SEO</h2><p className={textClass}>Publish page metadata to the live website. Changes take effect after publishing.</p></div><div className="flex gap-2"><Button variant="outline" onClick={() => { setDraft(null); remote.reload(); setMessage("Reloaded published page SEO."); }}>Discard changes</Button><Button onClick={save} disabled={saving}>{saving ? "Publishing…" : "Publish page SEO"}</Button></div></div>
       {message && <p aria-live="polite" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-500/10 dark:text-green-300">{message}</p>}
+      {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">{error}</p>}
       <div className="grid gap-5 xl:grid-cols-[minmax(280px,0.85fr)_minmax(0,1.6fr)]">
         <section className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
           <div className="space-y-3"><Input placeholder="Search pages" value={search} onChange={(event) => { setSearch(event.target.value); setPageNumber(1); }} />
@@ -99,7 +97,7 @@ export default function PageSeoTab() {
           <div className="mt-3 flex items-center justify-between"><span className={textClass}>{filtered.length} pages · Page {pageNumber} of {Math.max(1, Math.ceil(filtered.length / pageSize))}</span><div className="flex gap-2"><Button size="sm" variant="outline" disabled={pageNumber <= 1} onClick={() => setPageNumber((n) => n - 1)}>Previous</Button><Button size="sm" variant="outline" disabled={pageNumber >= Math.ceil(filtered.length / pageSize)} onClick={() => setPageNumber((n) => n + 1)}>Next</Button></div></div>
         </section>
         {active && resolved && analysis && <div className="space-y-4">
-          <section className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold text-gray-800 dark:text-white/90">Basic SEO</h3><p className={textClass}>Updated {active.updatedAt}</p></div><div className="flex items-center gap-3"><span className="text-2xl font-bold text-brand-600 dark:text-brand-400">{analysis.score}<span className="text-xs font-normal text-gray-500"> / 100</span></span><Button variant="outline" size="sm" onClick={() => { const copy = { ...active, id: `${active.id}-copy-${Date.now()}`, name: `${active.name} copy`, url: `${active.url.replace(/\/$/, "")}-copy`, title: `${active.title} copy`, canonicalUrl: "", updatedAt: now() }; setPages((current) => [...current, copy]); setSelectedId(copy.id); setMessage("SEO settings duplicated. Save to keep this browser copy."); }}>Duplicate SEO</Button></div></div>
+          <section className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold text-gray-800 dark:text-white/90">Basic SEO</h3><p className={textClass}>Updated {active.updatedAt}</p></div><div className="flex items-center gap-3"><span className="text-2xl font-bold text-brand-600 dark:text-brand-400">{analysis.score}<span className="text-xs font-normal text-gray-500"> / 100</span></span><Button variant="outline" size="sm" onClick={() => { const copy = { ...active, id: `${active.id}-copy-${Date.now()}`, name: `${active.name} copy`, url: `${active.url.replace(/\/$/, "")}-copy`, canonicalUrl: "", updatedAt: new Date().toISOString().slice(0, 10) }; setDraft((current) => [...(current ?? pages), copy]); setSelectedId(copy.id); setMessage("SEO settings duplicated. Publish to save the new record."); }}>Duplicate SEO</Button></div></div>
             <div className="grid gap-4 md:grid-cols-2"><Field><FieldLabel>Page name</FieldLabel><Input className={inputClass} value={active.name} onChange={(e) => patch({ name: e.target.value })} /></Field><Field><FieldLabel>Page URL</FieldLabel><Input className={inputClass} value={active.url} onChange={(e) => patch({ url: e.target.value })} /></Field><Field className="md:col-span-2"><FieldLabel>SEO title <span className={textClass}>{active.title.length}/60</span></FieldLabel><Input value={active.title} onChange={(e) => patch({ title: e.target.value })} /><p className={textClass}>Recommended 30–60 characters.</p></Field><Field className="md:col-span-2"><FieldLabel>Meta description <span className={textClass}>{active.description.length}/160</span></FieldLabel><Textarea rows={3} value={active.description} onChange={(e) => patch({ description: e.target.value })} /><p className={textClass}>Recommended 120–160 characters.</p></Field><Field><FieldLabel>Focus keyword</FieldLabel><Input value={active.focusKeyword} onChange={(e) => patch({ focusKeyword: e.target.value })} /></Field><Field><FieldLabel>Secondary keywords</FieldLabel><Input value={active.secondaryKeywords} onChange={(e) => patch({ secondaryKeywords: e.target.value })} /></Field><Field className="md:col-span-2"><FieldLabel>Canonical URL</FieldLabel><Input value={active.canonicalUrl} onChange={(e) => patch({ canonicalUrl: e.target.value })} /></Field><Field><FieldLabel>Breadcrumb title</FieldLabel><Input value={active.breadcrumbTitle} onChange={(e) => patch({ breadcrumbTitle: e.target.value })} /></Field></div>
             <div className="mt-4 flex flex-wrap gap-5 text-sm"><label className="flex items-center gap-2"><Checkbox checked={active.index} onCheckedChange={(checked) => patch({ index: Boolean(checked) })} />Index</label><label className="flex items-center gap-2"><Checkbox checked={active.follow} onCheckedChange={(checked) => patch({ follow: Boolean(checked) })} />Follow links</label><span className={textClass}>Meta robots: {resolved.robots}</span></div>
           </section>
@@ -109,7 +107,7 @@ export default function PageSeoTab() {
           <section className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900"><h3 className="mb-3 font-semibold text-gray-800 dark:text-white/90">Search and social previews</h3><div className="grid gap-3 lg:grid-cols-2"><Preview title={resolved.title} description={resolved.description} url={resolved.canonical} label="Google desktop" /><Preview title={resolved.title} description={resolved.description} url={resolved.canonical} label="Google mobile" /><Preview title={resolved.ogTitle} description={resolved.ogDescription} url={resolved.canonical} label="Facebook" /><Preview title={active.twitterTitle || resolved.ogTitle} description={active.twitterDescription || resolved.ogDescription} url={resolved.canonical} label="Twitter / X" /></div></section>
         </div>}
       </div>
-      <p className={textClass}>Scores combine editable metadata checks with three sample content flags for headings, internal links, and image optimization. They do not represent Google rankings, search volume, or performance data.</p>
+      <p className={textClass}>Scores check the configured metadata only; they do not represent Google rankings, search volume, or performance data.</p>
     </div>
   );
 }

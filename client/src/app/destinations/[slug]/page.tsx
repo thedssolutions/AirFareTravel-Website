@@ -5,7 +5,7 @@ import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { destinationTabs, type Destination } from "@/data/home-content";
 import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
-import { pageMeta } from "@/lib/seo";
+import { pageMetaForPath } from "@/lib/seo";
 
 const DESTINATIONS = destinationTabs.flatMap((tab) => tab.items);
 
@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const destination = DESTINATIONS.find((item) => item.slug === slug);
   if (!destination) return {};
-  return pageMeta(
+  return pageMetaForPath(
     `${destination.name} Holiday Packages`,
     `Explore ${destination.name}, ${destination.country}, with flights, hotels and custom holiday plans from Airfare Travel.`,
     `/destinations/${destination.slug}`,

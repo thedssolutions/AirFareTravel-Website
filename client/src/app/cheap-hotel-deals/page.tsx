@@ -2,14 +2,14 @@ import { HotelSearchForm } from "@/components/forms/SearchForms";
 import PageHero from "@/components/ui/PageHero";
 import SearchCard from "@/components/ui/SearchCard";
 import { getPublishedPage } from "@/lib/public-content";
-import { pageMeta } from "@/lib/seo";
+import { pageMetaForPath } from "@/lib/seo";
 import { HotelLandingContent } from "@/components/ServiceLandingContent";
 
 const DEFAULT_DESCRIPTION = "Find hotels in popular domestic and international destinations. Send your stay details and Airfare Travel will share options.";
 
 export async function generateMetadata() {
   const page = await getPublishedPage("cheap-hotel-deals");
-  return pageMeta(
+  return pageMetaForPath(
     page?.seoTitle || "cheap hotel deals",
     page?.seoDescription || DEFAULT_DESCRIPTION,
     "/cheap-hotel-deals",

@@ -2,14 +2,14 @@ import { BusSearchForm } from "@/components/forms/SearchForms";
 import PageHero from "@/components/ui/PageHero";
 import SearchCard from "@/components/ui/SearchCard";
 import { getPublishedPage } from "@/lib/public-content";
-import { pageMeta } from "@/lib/seo";
+import { pageMetaForPath } from "@/lib/seo";
 import { BusLandingContent } from "@/components/ServiceLandingContent";
 
 const DEFAULT_DESCRIPTION = "Search intercity bus travel across India and get booking assistance from Airfare Travel.";
 
 export async function generateMetadata() {
   const page = await getPublishedPage("online-bus-ticket-booking");
-  return pageMeta(
+  return pageMetaForPath(
     page?.seoTitle || "online bus ticket booking",
     page?.seoDescription || DEFAULT_DESCRIPTION,
     "/online-bus-ticket-booking",

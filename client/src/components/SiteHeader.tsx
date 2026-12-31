@@ -33,7 +33,7 @@ import LoginModal from "./LoginModal";
 const MORE = [
   { label: "About Us", href: "/about-us" },
   { label: "Blogs", href: "/blogs" },
-  { label: "Contact Us", href: "/contactus" },
+  { label: "Contact Us", href: "/contact-us" },
   ...SERVICES.map((s) => ({ label: s.label, href: s.href })),
 ];
 
@@ -244,7 +244,7 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
     : MORE;
   const cta = settings?.ctaButton?.enabled && isSafePublicUrl(settings.ctaButton.url)
     ? { label: settings.ctaButton.label, href: normalizeParameterLink(settings.ctaButton.url) }
-    : { label: "Contact Us", href: "/contactus" };
+    : { label: "Contact Us", href: "/contact-us" };
 
   // const moreRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLLIElement>(null);
@@ -875,7 +875,7 @@ export default function SiteHeader({ settings }: { settings?: PublishedHeader | 
               </Link>
 
               <section className="rounded-2xl border border-slate-200 p-4" aria-label="Social media">
-                <h2 className="mb-2 font-semibold text-slate-900">Show us your love &amp; follow</h2>
+                <p className="mb-2 font-semibold text-slate-900">Show us your love &amp; follow</p>
                 <ul className="space-y-2">
                   {FOOTER.social.filter((item) => isSafePublicUrl(item.href)).map((item) => (
                     <li key={item.label}>

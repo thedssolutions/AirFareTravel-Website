@@ -2,11 +2,13 @@ import BlogExplorer from "@/components/BlogExplorer";
 import PageHero from "@/components/ui/PageHero";
 import { BLOG_POSTS } from "@/lib/content";
 import { listPublishedBlogs, toPublicBlogPost } from "@/lib/public-content";
-import { pageMeta } from "@/lib/seo";
+import { pageMetaForPath } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = pageMeta("Travel Blog", "Travel tips, destination guides and visa advice from Airfare Travel.", "/blogs");
+export async function generateMetadata() {
+  return pageMetaForPath("Travel Blog", "Travel tips, destination guides and visa advice from Airfare Travel.", "/blogs");
+}
 
 export default async function BlogsPage() {
   const published = await listPublishedBlogs();

@@ -24,6 +24,12 @@ const SERVICES: TabDef[] = [
   { id: "forex", label: "Forex", icon: Coins },
 ];
 
+const MOBILE_SERVICE_ORDER = ["flights", "hotels", "holidays", "cruise", "bus"];
+const MOBILE_SERVICES = [
+  ...MOBILE_SERVICE_ORDER.flatMap((id) => SERVICES.filter((service) => service.id === id)),
+  ...SERVICES.filter((service) => !MOBILE_SERVICE_ORDER.includes(service.id)),
+];
+
 const MOBILE_EXTRA_SERVICES: TabDef[] = [
   { id: "umrah", label: "Umrah", icon: Stamp },
   { id: "passport", label: "Passport", icon: Stamp },
@@ -455,7 +461,7 @@ export function HeroBanner({
       <div className={`relative top-12 mx-auto w-full max-w-6xl self-start px-4 sm:top-16 sm:self-auto sm:px-6 lg:px-10 ${mobileFormOpen ? "z-[70] lg:z-10" : "z-10"}`}>
         <div className="mb-4 rounded-3xl border border-white/60 bg-slate-50/95 p-3 shadow-xl shadow-slate-950/15 backdrop-blur lg:hidden">
           <div className="grid grid-cols-4 gap-2">
-            {SERVICES.slice(0, 4).map(({ id, label, icon: Icon }) => (
+            {MOBILE_SERVICES.slice(0, 4).map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
@@ -477,7 +483,7 @@ export function HeroBanner({
           <div className="mt-3 rounded-2xl bg-white p-3">
             <p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">More services</p>
             <div className="grid grid-cols-4 gap-1">
-              {[...SERVICES.slice(4), ...MOBILE_EXTRA_SERVICES].map(({ id, label, icon: Icon }) => (
+              {[...MOBILE_SERVICES.slice(4), ...MOBILE_EXTRA_SERVICES].map(({ id, label, icon: Icon }) => (
                 <button
                   key={id}
                   type="button"
