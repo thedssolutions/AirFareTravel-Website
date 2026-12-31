@@ -11,6 +11,7 @@ import { useAsyncResource } from "@/hooks/use-async-resource";
 import { FloppyDiscIcon, PencilIcon, PlusIcon, TagIcon, TrashBinIcon } from "@/icons";
 import type { AdsSettings, TravelAd, TravelAdCategory } from "@/lib/domain/types";
 import { getAds, saveAds } from "@/services/admin/cms";
+import ImageUploadField from "../shared/image-upload-field";
 
 const CATEGORIES: { value: TravelAdCategory; label: string }[] = [
   { value: "HOTELS", label: "Hotels" },
@@ -260,10 +261,13 @@ export default function AdsManager() {
                   Ad title
                   <input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} maxLength={120} className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-950 dark:text-white" />
                 </label>
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Image URL
-                  <input type="url" value={form.imageUrl} onChange={(event) => setForm({ ...form, imageUrl: event.target.value })} placeholder="https://…" className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-950 dark:text-white" />
-                </label>
+                <div className="sm:col-span-2">
+                  <ImageUploadField
+                    label="Ad photo"
+                    value={form.imageUrl}
+                    onChange={(imageUrl) => setForm({ ...form, imageUrl })}
+                  />
+                </div>
                 <label className="text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-2">
                   Description
                   <textarea required value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} maxLength={240} rows={2} className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-950 dark:text-white" />

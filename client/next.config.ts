@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     // Allow Cloudinary delivery for migrated public assets and legacy images.
     remotePatterns: [
       { protocol: "https", hostname: "www.airfaretravelinfo.com" },
+      { protocol: "https", hostname: "api.airfaretravelinfo.com" },
       ...(cloudinaryCloudName
         ? [{ protocol: "https" as const, hostname: "res.cloudinary.com", pathname: `/${cloudinaryCloudName}/image/upload/**` }]
         : []),
@@ -38,7 +39,7 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           {
             key: "Content-Security-Policy",
-            value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com https://flagcdn.com https://www.airfaretravelinfo.com; font-src 'self' data:; connect-src 'self' https://res.cloudinary.com https://www.airfaretravelinfo.com https://airfaretravelinfo.com https://api.airfaretravelinfo.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
+            value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com https://flagcdn.com https://www.airfaretravelinfo.com https://api.airfaretravelinfo.com; font-src 'self' data:; connect-src 'self' https://res.cloudinary.com https://www.airfaretravelinfo.com https://airfaretravelinfo.com https://api.airfaretravelinfo.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
           },
         ],
       },
