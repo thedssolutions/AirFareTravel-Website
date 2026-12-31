@@ -31,7 +31,6 @@ export const MANAGED_PAGE_DEFINITIONS: ManagedPageDefinition[] = [
   { key: "contact-us", title: "Contact us", group: "Help center", kind: "HELP", defaultSlug: "contactus", publicPath: "/contactus", extras: null },
   { key: "terms", title: "Terms and conditions", group: "Help center", kind: "HELP", defaultSlug: "term-condition", publicPath: "/term-condition", extras: null },
   { key: "privacy", title: "Privacy policy", group: "Help center", kind: "HELP", defaultSlug: "privacy-policy", publicPath: "/privacy-policy/", extras: null },
-  { key: "refund", title: "Refund and cancellation", group: "Help center", kind: "HELP", defaultSlug: "cancellation-and-refunds", publicPath: "/cancellation-and-refunds", extras: null },
 ];
 
 export function findPageDefinition(key: string): ManagedPageDefinition | undefined {

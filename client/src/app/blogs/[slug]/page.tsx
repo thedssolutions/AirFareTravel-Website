@@ -11,6 +11,7 @@ import { BLOG_POSTS, getPost, type BlogPost } from "@/lib/content";
 import { SITE } from "@/lib/data";
 import { pageMeta } from "@/lib/seo";
 import { getPublishedBlog, listPublishedBlogs, toPublicBlogPost } from "@/lib/public-content";
+import { cloudinaryPublicImageUrl } from "@/lib/cloudinary-images";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       url: path,
       siteName: SITE.name,
       type: "article",
-      images: published?.seo.ogImage ? [published.seo.ogImage] : p.image ? [p.image] : undefined,
+      images: published?.seo.ogImage
+        ? [cloudinaryPublicImageUrl(published.seo.ogImage)]
+        : p.image
+          ? [cloudinaryPublicImageUrl(p.image)]
+          : undefined,
     },
     robots: published ? {
       index: !published.seo.noIndex,

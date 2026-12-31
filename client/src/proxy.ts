@@ -27,6 +27,20 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
+  if (url.pathname === "/form-page") {
+    url.pathname = "/contact-us";
+    url.searchParams.delete("service");
+    url.searchParams.delete("destination");
+    url.hash = "";
+    return NextResponse.redirect(url, 308);
+  }
+
+  if (url.pathname === "/contact-us" && (url.searchParams.has("service") || url.searchParams.has("destination"))) {
+    url.searchParams.delete("service");
+    url.searchParams.delete("destination");
+    return NextResponse.redirect(url, 308);
+  }
+
   const fragmentKeys: Record<string, string[]> = {
     "/get-a-quote": ["from", "to", "destination"],
     "/cheap-holiday-deals": ["q"],

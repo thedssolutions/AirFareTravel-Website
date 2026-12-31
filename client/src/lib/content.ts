@@ -332,7 +332,7 @@ export type Faq = { q: string; a: string };
 export const HOME_FAQS: Faq[] = [
   { q: "How do I book a flight with Airfare Travel?", a: "Enter your trip details in the search form and send your request. Our travel experts will contact you with available options, or you can call us directly on the numbers shown on this site." },
   { q: "Can I book international and domestic flights?", a: "Yes. We assist with both domestic and international flights. Use the 24/7 support numbers listed on this site for urgent requests." },
-  { q: "Do you help with changes and cancellations?", a: "Our team can assist with flight changes and cancellations. Fees and rules depend on the airline and fare type, so please see our Cancellation & Refund policy and contact support." },
+  { q: "Do you help with changes and cancellations?", a: "Our team can assist with flight changes and cancellations. Fees and rules depend on the airline and fare type, so review your fare conditions and contact support." },
   { q: "Do you offer holidays, hotels, visas and cabs as well?", a: "Yes. Besides flights we help with hotel bookings, visa guidance, holiday packages, cruises, buses and cabs. Pick a service from the menu to send an enquiry." },
   { q: "Is the price shown final?", a: "Fares and package costs depend on dates, availability and the provider, and can change. We confirm the exact amount with you before you pay." },
 ];

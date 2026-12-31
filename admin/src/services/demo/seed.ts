@@ -19,14 +19,6 @@ import type { PricingSettings } from "@/lib/domain/types";
 
 const NOW = "2026-11-30T09:00:00.000Z";
 
-function queryUrlValue(value: string): string {
-  return encodeURIComponent(value.trim()
-    .replace(/\s*→\s*/g, "-arrow-")
-    .replace(/\s*–\s*/g, "-ndash-")
-    .replace(/\s*—\s*/g, "-mdash-")
-    .replace(/\s+/g, "_"));
-}
-
 export const demoCategories: ProductCategory[] = [
   { id: "cat-holidays", name: "Holiday Packages", slug: "holidays", markup: null },
   { id: "cat-flights", name: "Flights", slug: "flights", markup: null },
@@ -192,7 +184,6 @@ export const demoFooter: FooterSettings = {
         { id: "l10", label: "Contact Us", url: "/contactus", enabled: true },
         { id: "l11", label: "Terms & Conditions", url: "/term-condition", enabled: true },
         { id: "l12", label: "Privacy Policy", url: "/privacy-policy/", enabled: true },
-        { id: "l13", label: "Refund & Cancellation", url: "/cancellation-and-refunds", enabled: true },
       ],
     },
   ],
@@ -271,7 +262,7 @@ export const demoPages: ManagedPage[] = [
           title: route,
           description: "",
           imageUrl: "",
-          linkUrl: `/form-page#service=Flights&destination=${queryUrlValue(route)}`,
+          linkUrl: "/contact-us",
         })),
       },
       {
@@ -328,7 +319,7 @@ export const demoPages: ManagedPage[] = [
           title: name,
           description: `${country} · ${blurb}`,
           imageUrl: "",
-          linkUrl: `/form-page#service=Hotels&destination=${queryUrlValue(name)}`,
+          linkUrl: "/contact-us",
         })),
       },
       {
@@ -350,7 +341,7 @@ export const demoPages: ManagedPage[] = [
       {
         ...pageSection("cheap-hotel-deals-cta", "CTA", "Looking for a specific hotel?"),
         description: "Tell us the property or area and we will check availability.",
-        buttons: [{ label: "Send an enquiry", url: "/form-page#service=Hotels" }],
+        buttons: [{ label: "Send an enquiry", url: "/contact-us" }],
       },
     ],
   },
@@ -382,7 +373,7 @@ export const demoPages: ManagedPage[] = [
           title: route,
           description,
           imageUrl: "",
-          linkUrl: `/form-page#service=Bus&destination=${queryUrlValue(route)}`,
+          linkUrl: "/contact-us",
         })),
       },
       {
@@ -404,7 +395,7 @@ export const demoPages: ManagedPage[] = [
       {
         ...pageSection("online-bus-ticket-booking-cta", "CTA", "Need booking assistance?"),
         description: "Call or send an enquiry and we will help you with your bus journey.",
-        buttons: [{ label: "Send an enquiry", url: "/form-page#service=Bus" }],
+        buttons: [{ label: "Send an enquiry", url: "/contact-us" }],
       },
     ],
   },
@@ -422,7 +413,6 @@ export const demoPages: ManagedPage[] = [
   page("contact-us", "contactus", "Contact us", "HELP"),
   page("terms", "term-condition", "Terms and conditions", "HELP"),
   page("privacy", "privacy-policy", "Privacy policy", "HELP"),
-  page("refund", "cancellation-and-refunds", "Refund and cancellation", "HELP"),
 ];
 
 export const demoSeo: SeoGlobalSettings = {

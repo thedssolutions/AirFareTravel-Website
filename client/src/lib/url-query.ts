@@ -29,6 +29,16 @@ const FRAGMENT_QUERY_KEYS: Record<string, string[]> = {
   "/visa-assistance-services": ["destination"],
 };
 
+const CANONICAL_PATHS: Record<string, string> = {
+  "/form-page": "/contact-us",
+  "/hotel-booking": "/cheap-hotel-deals",
+  "/hotels": "/cheap-hotel-deals",
+};
+
+const CANONICAL_QUERY_KEYS: Record<string, string[]> = {
+  "/contact-us": ["service", "destination"],
+};
+
 export function normalizeParameterLink(href: string): string {
   const isRelative = href.startsWith("/") && !href.startsWith("//");
   const isSiteUrl = /^https?:\/\/(?:www\.)?airfaretravelinfo\.com(?:\/|$)/i.test(href);
@@ -36,21 +46,43 @@ export function normalizeParameterLink(href: string): string {
 
   const baseUrl = "https://airfaretravelinfo.local";
   const url = new URL(href, baseUrl);
-  if (!FRAGMENT_QUERY_KEYS[url.pathname]) return href;
-
-  const fragment = new URLSearchParams(url.hash.slice(1));
   let changed = false;
-  for (const key of FRAGMENT_QUERY_KEYS[url.pathname]) {
-    const value = url.searchParams.get(key);
-    if (value !== null) {
-      fragment.set(key, encodeQueryValue(decodeQueryValue(value)));
-      url.searchParams.delete(key);
+  const canonicalPath = CANONICAL_PATHS[url.pathname];
+  if (canonicalPath) {
+    if (url.pathname === "/form-page") {
+      url.searchParams.delete("service");
+      url.searchParams.delete("destination");
+      url.hash = "";
+    }
+    url.pathname = canonicalPath;
+    changed = true;
+  }
+
+  const keysToRemove = CANONICAL_QUERY_KEYS[url.pathname];
+  if (keysToRemove?.some((key) => url.searchParams.has(key))) {
+    for (const key of keysToRemove) url.searchParams.delete(key);
+    changed = true;
+  }
+
+  const fragmentKeys = FRAGMENT_QUERY_KEYS[url.pathname];
+  if (fragmentKeys) {
+    const fragment = new URLSearchParams(url.hash.slice(1));
+    let fragmentChanged = false;
+    for (const key of fragmentKeys) {
+      const value = url.searchParams.get(key);
+      if (value !== null) {
+        fragment.set(key, encodeQueryValue(decodeQueryValue(value)));
+        url.searchParams.delete(key);
+        fragmentChanged = true;
+      }
+    }
+    if (fragmentChanged) {
+      url.hash = fragment.toString();
       changed = true;
     }
   }
   if (!changed) return href;
 
-  url.hash = fragment.toString();
   const normalized = `${url.pathname}${url.search}${url.hash}`;
   return isRelative ? normalized : `${url.origin}${normalized}`;
 }

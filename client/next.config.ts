@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const cloudinaryCloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim();
 
 const nextConfig: NextConfig = {
+  // Resolve dynamic SEO metadata before streaming HTML so tags remain inside <head>.
+  htmlLimitedBots: /.+/,
   turbopack: {
     root: process.cwd(),
   },
@@ -50,7 +52,6 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/contactus", destination: "/contact-us", permanent: true },
-      { source: "/form-page", destination: "/contact-us", permanent: true },
       { source: "/cancellation-and-refunds", destination: "/contact-us", permanent: true },
       { source: "/japan-tour-package", destination: "/cheap-holiday-deals/japan-tour-package", permanent: true },
       { source: "/holidays/japan-tour-package", destination: "/cheap-holiday-deals/japan-tour-package", permanent: true },
