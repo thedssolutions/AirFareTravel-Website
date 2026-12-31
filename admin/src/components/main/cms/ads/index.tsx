@@ -261,12 +261,23 @@ export default function AdsManager() {
                   Ad title
                   <input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} maxLength={120} className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-950 dark:text-white" />
                 </label>
-                <div className="sm:col-span-2">
+                <div className="space-y-2 sm:col-span-2">
                   <ImageUploadField
                     label="Ad photo"
                     value={form.imageUrl}
                     onChange={(imageUrl) => setForm({ ...form, imageUrl })}
                   />
+                  {form.imageUrl && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="text-red-600 hover:text-red-700"
+                      onClick={() => setForm({ ...form, imageUrl: "" })}
+                    >
+                      Remove photo from this ad
+                    </Button>
+                  )}
                 </div>
                 <label className="text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-2">
                   Description
